@@ -52,6 +52,7 @@ The PC tests use simulated camera pictures. These are the things only a headset 
 | It still lies there after you lean left and right with the guitar still | The camera position or lens values are off |
 | Notes stay on their frets while you play and sway. Film it if you can. | Trailing behind means the time correction is wrong. Trembling means the smoothing is too weak. |
 | Setup again takes no time after the app is restarted | The saved guitar was not found |
+| With the right **Style** chosen, notes sit on the strings and not between them, from fret 1 to 12 | That style's string spacing doesn't suit your guitar. Note which way it was off. |
 | Dim evening light, and a glossy guitar | Stickers lost. Note how dark it was. |
 | The app still feels smooth with the overlay open | Searching pictures costs too much on the headset |
 | **Without stickers** puts the notes within about 5 mm | Fingertip tracking is too rough for this fallback |

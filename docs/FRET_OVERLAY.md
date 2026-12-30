@@ -18,6 +18,22 @@ set up again.
 **Without stickers** needs only the touches, but the notes then stay where the guitar was. Press **Realign**
 after you move.
 
+## Choose your guitar
+
+**Style** steps through acoustic, classical, electric double cut and electric single cut. It is on the first
+page and while the notes are showing, and it is remembered.
+
+| Style | Scale length | Outer strings apart at nut / bridge | Frets |
+|---|---|---|---|
+| Acoustic | 648 mm | 36 / 54 mm | 20 |
+| Classical | 650 mm | 43 / 58 mm | 19 |
+| Electric, double cut | 648 mm | 35 / 52 mm | 22 |
+| Electric, single cut | 628 mm | 35 / 50 mm | 22 |
+
+These are usual sizes, not measurements of your guitar. On the headset, the style decides how far apart the
+notes sit and which frets exist. If the frets don't line up, set **Length** in the align step. Changing the
+style sets the length back to that style's usual one.
+
 ## How it works
 
 Fingertip tracking alone can't follow a moving neck, and Meta says its own QR code tracking isn't suitable
@@ -40,5 +56,5 @@ lighting and motion blur will be worse. See [HEADSET_TEST.md](HEADSET_TEST.md).
 
 **Guitar AR > Fret overlay > Rebuild everything** regenerates the prefab, material and sticker sheet.
 Camera access doesn't work in the editor or simulator, so use **Demo neck** there. It draws
-a virtual acoustic guitar in place of a real one. **Render preview** saves pictures of it to `Builds/Previews`.
+a virtual guitar in the chosen style in place of a real one. **Render preview** saves pictures of it to `Builds/Previews`.
 The virtual guitar is left out of headset builds, where it would cover your own.

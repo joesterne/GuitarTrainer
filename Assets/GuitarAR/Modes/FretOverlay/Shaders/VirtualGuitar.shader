@@ -1,7 +1,8 @@
 Shader "Guitar AR/Virtual Guitar"
 {
     // Draws VirtualGuitar's single mesh, only in the editor. uv = (surface, gloss).
-    // Surfaces: 0 plain, 1 spruce top, 2 rosewood, 3 mahogany, 4 metal, 5 wound string.
+    // Surfaces: 0 plain, 1 spruce top, 2 rosewood, 3 mahogany, 4 metal, 5 wound string,
+    // 6 lacquered burst, 7 maple.
     // Wood grain, rosette and contact shadows are worked out from the position on the guitar, in metres.
     SubShader
     {
@@ -20,7 +21,7 @@ Shader "Guitar AR/Virtual Guitar"
 
             float4 _Strings;    // spread at nut, spread at bridge, scale length, number of gaps
             float4 _Board;      // half width at nut, half width at end, end, thickness
-            float4 _Hole;       // x, z, radius
+            float4 _Hole;       // x, z, radius, 1 for a wooden rosette instead of shell
             float4 _Bridge;     // z, half width, half length, height
 
             struct Attributes
@@ -119,6 +120,10 @@ Shader "Guitar AR/Virtual Guitar"
                 float chip = Noise(float2(angle * 14 + 60, r * 22)), tint = Noise(float2(angle * 9 + 20, r * 30 + 7));
                 float3 shell = lerp(float3(0.10, 0.36, 0.38), float3(0.52, 0.62, 0.50), chip);
                 shell = lerp(shell, float3(0.42, 0.22, 0.42), smoothstep(0.55, 0.85, tint) * 0.6);
+                // Small wooden tiles, as on classical guitars.
+                float tile = Hash(floor(float2(angle * 26, r * 40)));
+                float3 mosaic = lerp(float3(0.10, 0.035, 0.018), tile > 0.72 ? float3(0.55, 0.36, 0.16) : float3(0.07, 0.13, 0.06), step(0.45, tile));
+                shell = lerp(shell, mosaic, _Hole.w);
                 wood = lerp(wood, black, Band(r, 1.07, 1.24));
                 wood = lerp(wood, cream, Band(r, 1.085, 1.10));
                 wood = lerp(wood, shell, Band(r, 1.115, 1.195));
@@ -176,7 +181,7 @@ Shader "Guitar AR/Virtual Guitar"
 
                 if (surface == 1)
                 {
-                    c = Rosette(Spruce(mm), p.xz);
+                    c = Rosette(Spruce(mm) * i.color, p.xz);
                     light = Shadow(p, true);
                     // The hole: a thin wooden edge, then darkness that is a little lighter where light falls in.
                     float r = length(p.xz - _Hole.xy) / _Hole.z;
@@ -193,6 +198,19 @@ Shader "Guitar AR/Virtual Guitar"
                     if (facesOut && p.z > 0 && p.z < _Board.z) light = Shadow(p, false);
                 }
                 else if (surface == 3) c = DarkWood(mm, float3(0.110, 0.034, 0.014), float3(0.270, 0.095, 0.040));
+                else if (surface == 7) c = DarkWood(mm * float2(0.6, 1), float3(0.62, 0.36, 0.15), float3(0.76, 0.49, 0.24));
+                else if (surface == 6)
+                {
+                    // Flamed maple under amber lacquer that darkens to red-brown at the edge.
+                    float2 from = (p.xz - float2(0, _Bridge.x - 0.055 * _Strings.z / 0.628)) / (float2(0.170, 0.225) * _Strings.z / 0.628);
+                    float edge = length(from);
+                    float side = p.x < 0 ? 1 : -1;
+                    float flame = Fine(float2(abs(mm.x) * 0.012 + side * 3, mm.y * 0.15 + abs(mm.x) * 0.035 + Noise(mm * 0.02) * 1.5));
+                    float3 amber = lerp(float3(0.56, 0.20, 0.025), float3(0.86, 0.42, 0.075), smoothstep(0.2, 0.8, flame));
+                    c = lerp(amber, float3(0.24, 0.028, 0.012), smoothstep(0.50, 0.95, edge));
+                    if (facesOut) light = Shadow(p, true);
+                    else c = float3(0.15, 0.022, 0.012);
+                }
                 else if (surface == 0 && facesOut && p.z > 0) light = lerp(1, Shadow(p, p.y < -0.003), 0.8);
 
                 float3 window = normalize(float3(-0.35, 1.0, -0.25));

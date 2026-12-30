@@ -7,20 +7,20 @@ using UnityEngine.Rendering;
 namespace GuitarAR.Modes.FretOverlay
 {
     /// <summary>
-    /// An acoustic guitar that stands in for the real one in the editor's demo and preview pictures.
+    /// A guitar that stands in for the real one in the editor's demo and preview pictures.
     /// It is left out of headset builds, where it would cover the player's own guitar.
     ///
     /// Built in neck space (see <see cref="GuitarNeckShape"/>), so every fret and string is exactly where notes are drawn.
+    /// Everything is laid out right-handed, and mirrored at the end for a left-handed guitar.
     /// </summary>
-    public sealed class VirtualGuitar
+    public sealed partial class VirtualGuitar
     {
         const string MaterialPath = "Assets/GuitarAR/Modes/FretOverlay/Shaders/VirtualGuitar.mat";
 
         // Which surface the shader draws.
-        const int Plain = 0, Spruce = 1, Rosewood = 2, Mahogany = 3, Metal = 4, Wound = 5;
+        const int Plain = 0, Spruce = 1, Rosewood = 2, Mahogany = 3, Metal = 4, Wound = 5, Burst = 6, Maple = 7;
 
         const float BoardThickness = 0.006f, FretHeight = 0.0011f, StringAtNut = 0.0019f, StringAtBridge = 0.007f;
-        const int BodyJoinsAtFret = 14;
 
         static readonly Color Cream = new Color(0.93f, 0.87f, 0.72f), Pearl = new Color(0.90f, 0.93f, 0.92f), Bone = new Color(0.95f, 0.92f, 0.84f);
 
@@ -39,8 +39,11 @@ namespace GuitarAR.Modes.FretOverlay
             new Vector2(0.090f, 0.0355f), new Vector2(0.150f, 0.0370f), new Vector2(0.166f, 0.0350f), new Vector2(0.174f, 0.022f), new Vector2(0.171f, 0f)
         };
 
+        readonly GuitarKind _kind;
         readonly GuitarNeckShape _shape;
+        readonly bool _mirror;
         readonly float _size, _joint, _boardEnd;
+        readonly float _top;    // Height of the body's face, below the fretboard's
         readonly List<Vector3> _positions = new List<Vector3>(), _normals = new List<Vector3>();
         readonly List<Color> _colors = new List<Color>();
         readonly List<Vector2> _surfaces = new List<Vector2>();
@@ -51,18 +54,25 @@ namespace GuitarAR.Modes.FretOverlay
         Vector2 _surface;
         Pose _frame = Pose.identity;
 
-        VirtualGuitar(GuitarNeckShape shape)
+        bool IsElectric => _kind is GuitarKind.DoubleCutElectric or GuitarKind.SingleCutElectric;
+        bool IsClassical => _kind == GuitarKind.Classical;
+
+        VirtualGuitar(GuitarKind kind, GuitarNeckShape shape)
         {
+            _kind = kind;
+            _mirror = shape.LeftHanded;
+            shape.LeftHanded = false;
             _shape = shape;
-            _size = shape.ScaleLength / 0.648f;
-            _joint = shape.FretDistance(BodyJoinsAtFret);
+            _size = shape.ScaleLength / GuitarStyle.Get((int)kind).Neck(false).ScaleLength;
+            _joint = shape.FretDistance(IsClassical ? 12 : IsElectric ? 16 : 14);
+            _top = kind == GuitarKind.SingleCutElectric ? -0.012f : IsElectric ? -0.010f : -BoardThickness;
             _boardEnd = shape.FretDistance(shape.FretCount) + 0.003f;
         }
 
         /// <summary>Adds a guitar whose nut is at the parent's origin, as <see cref="FretboardView"/> expects.</summary>
-        public static GameObject Create(GuitarNeckShape shape, Transform parent)
+        public static GameObject Create(GuitarKind kind, GuitarNeckShape shape, Transform parent)
         {
-            var guitar = new VirtualGuitar(shape);
+            var guitar = new VirtualGuitar(kind, shape);
             var go = new GameObject("Virtual guitar", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
             go.GetComponent<MeshFilter>().sharedMesh = guitar.BuildMesh();
@@ -71,23 +81,53 @@ namespace GuitarAR.Modes.FretOverlay
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             var block = new MaterialPropertyBlock();
             block.SetVector("_Strings", new Vector4(shape.StringSpreadAtNut, shape.StringSpreadAtBridge, shape.ScaleLength, shape.StringCount - 1));
-            block.SetVector("_Board", new Vector4(guitar.BoardHalf(0f), guitar.BoardHalf(guitar._boardEnd), guitar._boardEnd, BoardThickness));
-            block.SetVector("_Hole", new Vector4(0f, guitar.HoleAt, 0.050f * guitar._size, 0f));
-            block.SetVector("_Bridge", new Vector4(shape.ScaleLength + 0.004f, 0.078f * guitar._size, 0.015f, 0.008f));
+            block.SetVector("_Board", new Vector4(guitar.BoardHalf(0f), guitar.BoardHalf(guitar._boardEnd), guitar._boardEnd, -guitar._top));
+            block.SetVector("_Hole", new Vector4(0f, guitar.HoleAt, guitar.HoleRadius, guitar.IsClassical ? 1f : 0f));
+            block.SetVector("_Bridge", guitar.IsElectric
+                ? new Vector4(shape.ScaleLength + 0.006f, 0.040f * guitar._size, 0.010f, 0.008f)
+                : new Vector4(shape.ScaleLength + 0.004f, (guitar.IsClassical ? 0.092f : 0.078f) * guitar._size, 0.015f, 0.008f));
             renderer.SetPropertyBlock(block);
             return go;
         }
 
-        float HoleAt => _joint + 0.163f * _size;
+        public static void Remove(GameObject guitar)
+        {
+            if (guitar == null) return;
+            Mesh mesh = guitar.GetComponent<MeshFilter>().sharedMesh;
+            if (Application.isPlaying)
+            {
+                Object.Destroy(mesh);
+                Object.Destroy(guitar);
+            }
+            else
+            {
+                Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(guitar);
+            }
+        }
+
+        float HoleAt => _joint + (IsClassical ? 0.158f : 0.163f) * _size;
+        float HoleRadius => (IsClassical ? 0.0425f : 0.050f) * _size;
+        bool BoundBoard => _kind is GuitarKind.Acoustic or GuitarKind.SingleCutElectric;
         float BoardHalf(float z) => Mathf.Lerp(_shape.StringSpreadAtNut, _shape.StringSpreadAtBridge, z / _shape.ScaleLength) * 0.5f + 0.0038f;
 
         Mesh BuildMesh()
         {
-            Body();
             Neck();
             Fretboard();
-            Bridge();
-            Headstock();
+            if (IsElectric)
+            {
+                SolidBody();
+                if (_kind == GuitarKind.DoubleCutElectric) DoubleCutParts();
+                else SingleCutParts();
+            }
+            else
+            {
+                HollowBody();
+                Bridge();
+            }
+            if (_kind == GuitarKind.DoubleCutElectric) SixInLineHeadstock();
+            else Headstock();
             Strings();
 
             var mesh = new Mesh { name = "Virtual guitar", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
@@ -99,32 +139,37 @@ namespace GuitarAR.Modes.FretOverlay
             return mesh;
         }
 
-        void Body()
+        void HollowBody()
         {
-            const float top = -BoardThickness, depth = 0.102f, binding = 0.0055f;
-            List<Vector2> outline = Outline(HalfBody, 9, _size);
+            float top = _top, depth = IsClassical ? 0.095f : 0.102f;
+            const float binding = 0.0055f;
+            int sides = IsClassical ? Rosewood : Mahogany;
+            Color trim = IsClassical ? new Color(0.24f, 0.11f, 0.07f) : Cream;
+            List<Vector2> outline = Outline(IsClassical ? HalfClassicalBody : HalfBody, 9, _size);
             _frame = new Pose(new Vector3(0f, 0f, _joint), Quaternion.identity);
             var middle = new Vector2(0f, 0.23f * _size);
 
-            Use(Spruce, Color.white, 0.8f);
+            Use(Spruce, IsClassical ? new Color(1f, 0.86f, 0.72f) : Color.white, 0.8f);
             Fill(outline, middle, 0.0030f, top, Vector3.up);
-            Use(Plain, Cream, 0.8f);
+            Use(Plain, trim, 0.8f);
             Edge(outline, 0.0030f, top, 1f, 0.0012f, top, 1f);
             Edge(outline, 0.0012f, top, 1f, 0f, top - 0.0012f, 0f);
             Edge(outline, 0f, top - 0.0012f, 0f, 0f, top - binding, 0f);
-            Use(Mahogany, Color.white, 0.8f);
+            Use(sides, Color.white, 0.8f);
             Edge(outline, 0f, top - binding, 0f, 0f, top - depth + binding, 0f);
-            Use(Plain, Cream, 0.8f);
+            Use(Plain, trim, 0.8f);
             Edge(outline, 0f, top - depth + binding, 0f, 0f, top - depth + 0.0012f, 0f);
             Edge(outline, 0f, top - depth + 0.0012f, 0f, 0.0012f, top - depth, -1f);
-            Use(Mahogany, Color.white, 0.8f);
+            Use(sides, Color.white, 0.8f);
             Fill(outline, middle, 0.0012f, top - depth, Vector3.down);
+            _frame = Pose.identity;
+            if (IsClassical) return;
 
             // Pickguard: hugs the sound hole on the side of the thin strings, widest towards the bridge.
             _frame = Pose.identity;
             Use(Plain, new Color(0.13f, 0.045f, 0.025f), 1f);
             const int steps = 40;
-            const float raised = top + 0.0006f;
+            float raised = top + 0.0006f;
             float ringRadius = 0.0645f * _size;
             Vector3 previousIn = default, previousOut = default;
             for (int i = 0; i <= steps; i++)
@@ -146,13 +191,15 @@ namespace GuitarAR.Modes.FretOverlay
         void Neck()
         {
             // A rounded back that deepens into the heel where it meets the body.
-            Use(Mahogany, Color.white, 0.35f);
+            Use(_kind == GuitarKind.DoubleCutElectric ? Maple : Mahogany, Color.white, 0.35f);
+            // An electric's neck runs on into the body, as far as the fretboard does.
+            float neckEnd = IsElectric ? _boardEnd : _joint + 0.002f;
             const int around = 20, along = 44;
             var points = new Vector3[along + 1, around + 1];
             for (int i = 0; i <= along; i++)
             {
-                float z = Mathf.Lerp(-0.006f, _joint + 0.002f, i / (float)along);
-                float heel = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_joint - 0.055f, _joint, z));
+                float z = Mathf.Lerp(-0.006f, neckEnd, i / (float)along);
+                float heel = IsElectric ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_joint - 0.055f, _joint, z));
                 float deep = Mathf.Lerp(0.0145f, 0.0175f, z / _joint) + heel * 0.070f;
                 for (int j = 0; j <= around; j++)
                 {
@@ -172,7 +219,7 @@ namespace GuitarAR.Modes.FretOverlay
                 float z0 = _boardEnd * i / along, z1 = _boardEnd * (i + 1) / along, w0 = BoardHalf(z0), w1 = BoardHalf(z1);
                 Use(Rosewood, Color.white, 0.25f);
                 Quad(new Vector3(-w0, 0f, z0), new Vector3(w0, 0f, z0), new Vector3(w1, 0f, z1), new Vector3(-w1, 0f, z1), Vector3.up);
-                Use(Plain, Cream, 0.6f);
+                if (BoundBoard) Use(Plain, Cream, 0.6f);
                 foreach (int side in new[] { -1, 1 })
                     Quad(new Vector3(side * w0, 0f, z0), new Vector3(side * w1, 0f, z1), new Vector3(side * w1, -BoardThickness, z1),
                         new Vector3(side * w0, -BoardThickness, z0), Vector3.right * side);
@@ -198,18 +245,21 @@ namespace GuitarAR.Modes.FretOverlay
 
                 int inOctave = fret % 12;
                 bool octave = inOctave == 0;
+                if (IsClassical && inOctave == 3) continue;
                 if (!octave && inOctave != 3 && inOctave != 5 && inOctave != 7 && inOctave != 9) continue;
                 float middle = (_shape.FretDistance(fret - 1) + z) * 0.5f, spread = octave ? half * 0.52f : 0f;
+                if (_kind == GuitarKind.SingleCutElectric) BlockInlay(fret);
+                else if (!IsClassical)
                 foreach (float x in octave ? new[] { -spread, spread } : new[] { 0f })
                 {
                     Use(Plain, Pearl, 1f);
                     Disc(new Vector3(x, 0.00015f, middle), 0.0030f, Vector3.up);
                 }
                 // The dots a player actually sees, on the edge that faces up.
-                Use(Plain, new Color(0.08f, 0.06f, 0.05f), 0.5f);
+                Use(Plain, BoundBoard ? new Color(0.08f, 0.06f, 0.05f) : Pearl, 0.5f);
                 float edge = BoardHalf(middle) + 0.00015f;
                 foreach (float shift in octave ? new[] { -0.004f, 0.004f } : new[] { 0f })
-                    Disc(new Vector3(_shape.LeftHanded ? -edge : edge, -0.0028f, middle + shift), 0.0011f, _shape.LeftHanded ? Vector3.left : Vector3.right);
+                    Disc(new Vector3(edge, -0.0028f, middle + shift), 0.0011f, Vector3.right);
             }
 
             Use(Plain, Bone, 0.6f);
@@ -218,13 +268,19 @@ namespace GuitarAR.Modes.FretOverlay
 
         void Bridge()
         {
-            const float top = -BoardThickness;
+            float top = _top;
             float at = _shape.ScaleLength;
             var half = new[]
             {
                 new Vector2(-0.015f, 0f), new Vector2(-0.015f, 0.034f), new Vector2(-0.012f, 0.044f), new Vector2(-0.010f, 0.070f), new Vector2(-0.007f, 0.077f),
                 new Vector2(0.007f, 0.077f), new Vector2(0.010f, 0.070f), new Vector2(0.014f, 0.044f), new Vector2(0.017f, 0.034f), new Vector2(0.017f, 0f)
             };
+            if (IsClassical)
+                half = new[]
+                {
+                    new Vector2(-0.014f, 0f), new Vector2(-0.014f, 0.040f), new Vector2(-0.013f, 0.060f), new Vector2(-0.013f, 0.091f),
+                    new Vector2(0.013f, 0.091f), new Vector2(0.013f, 0.060f), new Vector2(0.014f, 0.040f), new Vector2(0.014f, 0f)
+                };
             List<Vector2> outline = Outline(half, 5, _size);
             _frame = new Pose(new Vector3(0f, 0f, at + 0.004f), Quaternion.identity);
             Use(Rosewood, Color.white, 0.45f);
@@ -235,6 +291,12 @@ namespace GuitarAR.Modes.FretOverlay
             Use(Plain, Bone, 0.6f);
             float saddleTop = StringAtBridge - 0.0002f, saddleFoot = top + 0.007f;
             Box(new Vector3(0f, (saddleTop + saddleFoot) * 0.5f, at), new Vector3(0.037f * _size, (saddleTop - saddleFoot) * 0.5f, 0.0014f));
+            if (IsClassical)
+            {
+                // The block that the strings are tied around.
+                Box(new Vector3(0f, top + 0.0088f, at + 0.0125f), new Vector3(0.040f * _size, 0.0012f, 0.0042f));
+                return;
+            }
             for (int s = 1; s <= _shape.StringCount; s++)
             {
                 Use(Plain, Bone, 0.8f);
@@ -250,17 +312,24 @@ namespace GuitarAR.Modes.FretOverlay
         void Headstock()
         {
             _frame = HeadstockFrame;
-            List<Vector2> outline = Outline(HalfHeadstock, 6, 1f);
+            List<Vector2> outline = Outline(IsClassical ? HalfClassicalHeadstock : HalfHeadstock, 6, 1f);
             for (int i = 0; i < outline.Count; i++) outline[i] = new Vector2(outline[i].x, -outline[i].y);
-            Use(Rosewood, Color.white, 0.9f);
+            if (_kind == GuitarKind.SingleCutElectric) Use(Plain, new Color(0.035f, 0.033f, 0.035f), 1f);
+            else Use(Rosewood, Color.white, 0.9f);
             Fill(outline, new Vector2(0f, -0.09f), 0.0022f, 0f, Vector3.up);
-            Use(Plain, Cream, 0.8f);
+            Use(Plain, IsClassical ? new Color(0.24f, 0.11f, 0.07f) : Cream, 0.8f);
             Edge(outline, 0.0022f, 0f, 1f, 0.0006f, 0f, 1f);
             Edge(outline, 0.0006f, 0f, 1f, 0f, -0.0008f, 0f);
             Edge(outline, 0f, -0.0008f, 0f, 0f, -0.0025f, 0f);
             Use(Mahogany, Color.white, 0.6f);
             Edge(outline, 0f, -0.0025f, 0f, 0f, -0.0150f, 0f);
             Fill(outline, new Vector2(0f, -0.09f), 0f, -0.0150f, Vector3.down);
+            if (IsClassical)
+            {
+                Rollers();
+                _frame = Pose.identity;
+                return;
+            }
 
             for (int s = 1; s <= _shape.StringCount; s++)
             {
@@ -280,10 +349,15 @@ namespace GuitarAR.Modes.FretOverlay
         /// <summary>Tuning post in the headstock's frame. On each side, the outer string takes the post nearest the nut.</summary>
         Vector3 Post(int s)
         {
+            if (_kind == GuitarKind.DoubleCutElectric)
+            {
+                float t = (_shape.StringCount - s) / (_shape.StringCount - 1f);
+                return new Vector3(Mathf.Lerp(0.0215f, -0.0040f, t), 0f, -Mathf.Lerp(0.040f, 0.163f, t));
+            }
             int perSide = (_shape.StringCount + 1) / 2;
             bool thin = s <= _shape.StringCount / 2;
             int row = thin ? s - 1 : _shape.StringCount - s;
-            float side = (thin ? -1f : 1f) * (_shape.LeftHanded ? -1f : 1f);
+            float side = thin ? -1f : 1f;
             return new Vector3(side * 0.0215f, 0f, -Mathf.Lerp(0.046f, 0.134f, perSide < 2 ? 0f : row / (perSide - 1f)));
         }
 
@@ -291,27 +365,44 @@ namespace GuitarAR.Modes.FretOverlay
         float StringX(int s, float along)
         {
             float across = _shape.StringCount < 2 ? 0f : (s - 1) / (_shape.StringCount - 1f) - 0.5f;
-            return across * Mathf.Lerp(_shape.StringSpreadAtNut, _shape.StringSpreadAtBridge, along) * (_shape.LeftHanded ? -1f : 1f);
+            return across * Mathf.Lerp(_shape.StringSpreadAtNut, _shape.StringSpreadAtBridge, along);
         }
+
+        Pose HeadFrame => _kind == GuitarKind.DoubleCutElectric ? FlatHeadstockFrame : HeadstockFrame;
 
         void Strings()
         {
-            // A light set, thinnest first, as radii.
-            float[] radii = { 0.00015f, 0.00020f, 0.00031f, 0.00041f, 0.00053f, 0.00067f };
+            // Common sets, thinnest first, as radii.
+            float[] radii = IsClassical ? new[] { 0.00036f, 0.00041f, 0.00051f, 0.00037f, 0.00045f, 0.00055f }
+                : IsElectric ? new[] { 0.00013f, 0.00017f, 0.00022f, 0.00033f, 0.00046f, 0.00058f }
+                : new[] { 0.00015f, 0.00020f, 0.00031f, 0.00041f, 0.00053f, 0.00067f };
+            int plain = IsClassical || IsElectric ? 3 : 2;
             float at = _shape.ScaleLength;
             for (int s = 1; s <= _shape.StringCount; s++)
             {
-                bool wound = s > 2;
                 float radius = radii[Mathf.Min(s, radii.Length) - 1];
-                Use(wound ? Wound : Metal, wound ? new Color(0.86f, 0.62f, 0.36f) : new Color(0.90f, 0.90f, 0.90f), 1f);
-                Vector3 post = Post(s), nut = new Vector3(StringX(s, 0f), StringAtNut, 0f);
-                Vector3 coil = post + new Vector3(-Mathf.Sign(post.x) * 0.0033f, 0.0075f, 0f);
-                Rod(new Vector3(StringX(s, 1f), -BoardThickness + 0.0095f, at + 0.0120f), new Vector3(StringX(s, 1f), StringAtBridge, at), radius);
-                Rod(new Vector3(StringX(s, 1f), StringAtBridge, at), nut, radius);
+                if (s > plain) Use(Wound, _kind == GuitarKind.Acoustic ? new Color(0.86f, 0.62f, 0.36f) : new Color(0.82f, 0.81f, 0.79f), 1f);
+                else if (IsClassical) Use(Plain, new Color(0.88f, 0.87f, 0.82f), 1f);
+                else Use(Metal, new Color(0.90f, 0.90f, 0.90f), 1f);
+
+                Vector3 nut = new Vector3(StringX(s, 0f), StringAtNut, 0f), saddle = new Vector3(StringX(s, 1f), StringAtBridge, at);
+                Vector3 end = _kind switch
+                {
+                    GuitarKind.DoubleCutElectric => new Vector3(saddle.x, _top + 0.007f, at + 0.013f),
+                    GuitarKind.SingleCutElectric => new Vector3(saddle.x, _top + 0.012f, at + TailpieceBehindBridge * _size),
+                    _ => new Vector3(saddle.x, _top + 0.0095f, at + 0.012f)
+                };
+                Rod(end, saddle, radius);
+                Rod(saddle, nut, radius);
                 Rod(nut, nut + Vector3.back * 0.005f, radius);
-                Rod(nut + Vector3.back * 0.005f, HeadstockFrame.position + HeadstockFrame.rotation * coil, radius);
-                _frame = HeadstockFrame;
-                Rod(post + Vector3.up * 0.0045f, post + Vector3.up * 0.0085f, 0.0036f);
+
+                Vector3 post = Post(s);
+                Vector3 coil = IsClassical ? new Vector3(RollerAt(s).x, 0.0045f, RollerAt(s).z) : post + new Vector3(-Mathf.Sign(post.x) * 0.0033f, 0.0075f, 0f);
+                if (_kind == GuitarKind.DoubleCutElectric) coil = post + new Vector3(0f, 0.0065f, 0.0033f);
+                Rod(nut + Vector3.back * 0.005f, HeadFrame.position + HeadFrame.rotation * coil, radius);
+                _frame = HeadFrame;
+                if (IsClassical) Rod(new Vector3(coil.x - 0.0022f, 0f, coil.z), new Vector3(coil.x + 0.0022f, 0f, coil.z), 0.0052f);
+                else Rod(post + Vector3.up * 0.0045f, post + Vector3.up * 0.0085f, 0.0036f);
                 _frame = Pose.identity;
             }
         }
@@ -490,7 +581,7 @@ namespace GuitarAR.Modes.FretOverlay
         {
             Vector3 face = Vector3.Cross(b - a, c - a);
             if (face.sqrMagnitude < 1e-20f) return;
-            if (Vector3.Dot(face, na + nb + nc) < 0f)
+            if (Vector3.Dot(face, na + nb + nc) < 0f != _mirror)
             {
                 (b, c) = (c, b);
                 (nb, nc) = (nc, nb);
@@ -503,8 +594,10 @@ namespace GuitarAR.Modes.FretOverlay
         void Vertex(Vector3 position, Vector3 normal)
         {
             _triangles.Add(_positions.Count);
-            _positions.Add(_frame.position + _frame.rotation * position);
-            _normals.Add((_frame.rotation * normal).normalized);
+            position = _frame.position + _frame.rotation * position;
+            normal = (_frame.rotation * normal).normalized;
+            _positions.Add(_mirror ? new Vector3(-position.x, position.y, position.z) : position);
+            _normals.Add(_mirror ? new Vector3(-normal.x, normal.y, normal.z) : normal);
             _colors.Add(_color);
             _surfaces.Add(_surface);
         }
