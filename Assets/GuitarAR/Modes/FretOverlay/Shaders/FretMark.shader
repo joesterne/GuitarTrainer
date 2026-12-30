@@ -44,6 +44,9 @@ Shader "Guitar AR/Fret Mark"
                 float3 view = TransformWorldToView(TransformObjectToWorld(v.positionOS.xyz));
                 view.xy += v.corner * v.mark.x;
                 o.positionCS = TransformWViewToHClip(view);
+                // Tested as if a little nearer, so that a drawn fretboard, fret or string doesn't cut through.
+                float4 nearer = TransformWViewToHClip(view + float3(0, 0, 0.012));
+                o.positionCS.z = nearer.z / nearer.w * o.positionCS.w;
                 o.color = v.color;
                 o.cornerAndShape = float3(v.corner, v.mark.y);
                 return o;
@@ -61,20 +64,27 @@ Shader "Guitar AR/Fret Mark"
                 float soft = fwidth(d) + 0.02;
                 if (shape < 1.5)
                 {
-                    // Solid middle with a pale heart, then a glow that fades out.
-                    float core = 1 - smoothstep(0.5 - soft, 0.5 + soft, d);
-                    float glow = saturate(1 - d);
-                    c.rgb = lerp(c.rgb, 1, (1 - smoothstep(0, 0.35, d)) * 0.55);
-                    c.a *= max(core, glow * glow * 1.6);
+                    // A bead lit from above, a dark rim that sets it off from pale and dark wood alike, then a glow.
+                    float core = 1 - smoothstep(0.46 - soft, 0.46 + soft, d);
+                    float rim = 1 - smoothstep(0.54 - soft, 0.54 + soft, d);
+                    float glow = saturate((1 - d) * 2);
+                    float3 bead = c.rgb * (1.02 - 0.45 * smoothstep(0.1, 0.5, length(p - float2(0, 0.12))));
+                    bead = lerp(bead, 1, (1 - smoothstep(0.04, 0.17, length((p - float2(-0.08, 0.2)) * float2(1, 1.4)))) * 0.75);
+                    c.rgb = lerp(lerp(c.rgb, c.rgb * 0.10, rim), bead, core);
+                    c.a *= max(rim, glow * glow * 0.75);
                 }
                 else if (shape < 2.5)
                 {
-                    c.a *= 1 - smoothstep(0.12, 0.12 + soft, abs(d - 0.6));
+                    float from = abs(d - 0.6);
+                    c.rgb *= 1 - 0.9 * smoothstep(0.11, 0.11 + soft, from);
+                    c.a *= 1 - smoothstep(0.2, 0.2 + soft, from);
                 }
                 else
                 {
                     float arm = min(abs(p.x - p.y), abs(p.x + p.y)) * 0.707;
-                    c.a *= (1 - smoothstep(0.1, 0.1 + soft, arm)) * step(d, 0.75);
+                    float inside = max(arm - 0.1, d - 0.72);
+                    c.rgb *= 1 - 0.9 * smoothstep(0, soft, inside);
+                    c.a *= 1 - smoothstep(0.09, 0.09 + soft, inside);
                 }
                 return c;
             }

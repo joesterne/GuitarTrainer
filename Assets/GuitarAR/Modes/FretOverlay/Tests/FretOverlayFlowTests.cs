@@ -232,6 +232,48 @@ namespace GuitarAR.Tests
         }
 
         [Test]
+        public void TheDrawnGuitarOnlyAppearsInTheDemo()
+        {
+            Open();
+            bool Drawn() => _mode.transform.Find("Marks on the neck/Virtual guitar") != null;
+            _mode.Press("Without stickers");
+            PointAt(Vector3.zero);
+            PointAt(Fret12);
+            PointAt(new Vector3(-0.12f, 0f, 0.55f));
+            _mode.Press("Looks right");
+            Assert.IsFalse(Drawn(), "it would cover the real guitar");
+            _mode.Press("Set up again");
+            _mode.UseDemoNeck();
+            Assert.IsTrue(Drawn());
+            _mode.Press("Set up again");
+            Assert.IsFalse(Drawn());
+            Call("Exit");
+        }
+
+        [Test]
+        public void TheDrawnGuitarFitsTheNeck([Values(false, true)] bool leftHanded, [Values(0.577f, 0.648f)] float scaleLength)
+        {
+            GuitarNeckShape shape = GuitarNeckShape.Standard;
+            shape.LeftHanded = leftHanded;
+            shape.ScaleLength = scaleLength;
+            GameObject guitar = VirtualGuitar.Create(shape, Make<Light>("parent").transform);
+            Mesh mesh = guitar.GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] at = mesh.vertices, facing = mesh.normals;
+            Assert.IsNotNull(guitar.GetComponent<MeshRenderer>().sharedMaterial);
+            for (int i = 0; i < at.Length; i++)
+            {
+                Assert.IsTrue(math.all(math.isfinite(at[i])), "vertex " + i);
+                Assert.AreEqual(1f, facing[i].magnitude, 0.001f, "normal " + i);
+            }
+            // Wound strings and plain ones must lie on the sides where their notes are drawn.
+            Vector2[] surface = mesh.uv;
+            float wound = Enumerable.Range(0, at.Length).Where(i => surface[i].x == 5f && Mathf.Abs(at[i].z) < 0.001f).Average(i => at[i].x);
+            Assert.Greater(wound * shape.NotePosition(6, 0).x, 0f);
+            Assert.AreEqual(scaleLength * 0.5546f + 0.505f * scaleLength / 0.648f, mesh.bounds.max.z, 0.02f, "tail");
+            Object.DestroyImmediate(mesh);
+        }
+
+        [Test]
         public void EveryChordIsPlayable()
         {
             foreach (ChordShape chord in ChordShape.Beginner)

@@ -39,4 +39,6 @@ lighting and motion blur will be worse. See [HEADSET_TEST.md](HEADSET_TEST.md).
 ## Changing it
 
 **Guitar AR > Fret overlay > Rebuild everything** regenerates the prefab, material and sticker sheet.
-Camera access doesn't work in the editor or simulator, so use **Demo neck** there.
+Camera access doesn't work in the editor or simulator, so use **Demo neck** there. It draws
+a virtual acoustic guitar in place of a real one. **Render preview** saves pictures of it to `Builds/Previews`.
+The virtual guitar is left out of headset builds, where it would cover your own.

@@ -209,6 +209,13 @@ namespace GuitarAR.Modes.FretOverlay
         void Go(Step step)
         {
             Now = step;
+#if UNITY_EDITOR
+            if (_demoGuitar != null && step is not (Step.Play or Step.Align))
+            {
+                if (Application.isPlaying) Destroy(_demoGuitar);
+                else DestroyImmediate(_demoGuitar);
+            }
+#endif
             _hint = "";
             _choices.Clear();
             switch (step)
@@ -443,13 +450,16 @@ namespace GuitarAR.Modes.FretOverlay
         }
 
 #if UNITY_EDITOR
-        /// <summary>Puts the neck where the editor's made-up guitarist holds one.</summary>
-        void UseDemoNeck()
+        GameObject _demoGuitar;
+
+        /// <summary>Puts a drawn guitar where the editor's made-up guitarist holds one.</summary>
+        internal void UseDemoNeck()
         {
             _useStickers = false;
             _twoTouchesOnly = false;
             _neck = new Pose(new Vector3(-0.52f, 1.22f, 0.36f), Quaternion.LookRotation(new Vector3(1f, -0.28f, 0f), new Vector3(0f, 0.2f, 1f)));
             Go(Step.Play);
+            _demoGuitar = VirtualGuitar.Create(Shape, _view.transform);
         }
 #endif
     }
