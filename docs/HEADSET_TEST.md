@@ -46,3 +46,13 @@ so also trust what you see. Compare the `fast_strum` rows to choose between stan
 - Playing never presses a menu button by accident.
 - The app feels smooth, and the giant hands don't lag noticeably behind yours.
 - The view on Meta VR Glasses, imitated on a Quest: `metavr device fov-sim enable`, and `disable` afterwards.
+
+## Songs
+
+- **Songs** opens within reach, its text is readable, and it doesn't cover the guitar or the menu.
+- Choosing a classic shows its details within a second.
+- After **My files** has been pressed once, copying a file as described in [SONGS.md](SONGS.md) works, and
+  the app can list and open it. If it is listed but can't be opened, the headset isn't letting the app read
+  files that a computer put there.
+- Whether the same folder can also be reached by dragging files in Windows Explorer.
+- Try one real Guitar Pro file of each version you have.
