@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.App",
+    "rootNamespace": "GuitarAR.App",
+    "references": ["GuitarAR.Core", "GuitarAR.Hands", "GuitarAR.MetaXR", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

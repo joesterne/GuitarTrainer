@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.TrackingCheck",
+    "rootNamespace": "GuitarAR.Modes.TrackingCheck",
+    "references": ["GuitarAR.Core", "Unity.TextMeshPro"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

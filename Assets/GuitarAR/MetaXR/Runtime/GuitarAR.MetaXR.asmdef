@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.MetaXR",
+    "rootNamespace": "GuitarAR.MetaXR",
+    "references": ["GuitarAR.Core", "Oculus.VR"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

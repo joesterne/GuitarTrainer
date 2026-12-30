@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Hands",
+    "rootNamespace": "GuitarAR.Hands",
+    "references": ["GuitarAR.Core"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}
