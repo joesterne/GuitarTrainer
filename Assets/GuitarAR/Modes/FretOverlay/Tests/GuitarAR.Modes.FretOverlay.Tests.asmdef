@@ -1,0 +1,10 @@
+{
+    "name": "GuitarAR.Modes.FretOverlay.Tests",
+    "rootNamespace": "GuitarAR.Tests",
+    "references": ["GuitarAR.Core", "GuitarAR.Modes.FretOverlay", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.Burst", "Unity.Collections", "Unity.Mathematics", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

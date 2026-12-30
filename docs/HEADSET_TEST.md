@@ -40,6 +40,22 @@ These limits are starting guesses, to be adjusted after the first test:
 High confidence is the headset's own opinion. It does not prove that a fingertip is on the right string,
 so also trust what you see. Compare the `fast_strum` rows to choose between standard and Fast Motion Mode.
 
+## Fret overlay
+
+Print [guitar-stickers.pdf](guitar-stickers.pdf) at 100% and set up as in [FRET_OVERLAY.md](FRET_OVERLAY.md).
+The PC tests use simulated camera pictures. These are the things only a headset can show:
+
+| Check | If it fails |
+|---|---|
+| The app asks for camera access, and **With stickers** finds two stickers within a few seconds | If none are ever found, the picture may arrive mirrored or upside down. Note the message on the panel. |
+| The outline lies on the real frets after setup, within about 2 mm | Use the align buttons, and note which way it was off |
+| It still lies there after you lean left and right with the guitar still | The camera position or lens values are off |
+| Notes stay on their frets while you play and sway. Film it if you can. | Trailing behind means the time correction is wrong. Trembling means the smoothing is too weak. |
+| Setup again takes no time after the app is restarted | The saved guitar was not found |
+| Dim evening light, and a glossy guitar | Stickers lost. Note how dark it was. |
+| The app still feels smooth with the overlay open | Searching pictures costs too much on the headset |
+| **Without stickers** puts the notes within about 5 mm | Fingertip tracking is too rough for this fallback |
+
 ## Also check
 
 - Text on the menu is readable, and its buttons work by touch and by pointing and pinching.

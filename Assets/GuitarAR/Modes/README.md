@@ -42,4 +42,14 @@ Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, R
 `Context.Neck` is the single shared answer to "where is the real neck?". The calibration feature calls
 `Publish(pose)` and `MarkLost()`. The overlay and teaching check `IsLocated` and call
 `NoteWorldPosition(string, fret)`. Only one feature should ever publish. The axes are described in
-`Core/Runtime/GuitarNeck.cs`. Nothing publishes yet.
+`Core/Runtime/GuitarNeck.cs`.
+
+The `FretOverlay` mode publishes, so the neck is only located while that mode is open and set up. It is
+not exclusive, so it can stay open beside yours. To choose what lights up on the real frets:
+
+```csharp
+Context.Neck.ShowNotes(new[] { new FretNote(2, 1, Finger.Index), FretNote.Mute(6) });
+Context.Neck.ShowNotes(null);   // in OnExit: gives the choice back to the player
+```
+
+String 1 is the thinnest and fret 0 is an open string.

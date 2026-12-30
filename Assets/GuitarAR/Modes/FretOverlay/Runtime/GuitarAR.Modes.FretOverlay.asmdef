@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.FretOverlay",
+    "rootNamespace": "GuitarAR.Modes.FretOverlay",
+    "references": ["GuitarAR.Core", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.Burst", "Unity.Collections", "Unity.Mathematics", "Oculus.VR", "meta.xr.mrutilitykit"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

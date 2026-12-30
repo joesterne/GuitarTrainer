@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.meta.xr.mrutilitykit": "210.0.0",
     "com.meta.xr.sdk.core": "210.0.0",
     "com.meta.xr.sdk.interaction.ovr": "210.0.0",
     "com.unity.test-framework": "1.8.0",

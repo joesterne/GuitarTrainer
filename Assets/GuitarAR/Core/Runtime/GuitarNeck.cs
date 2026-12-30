@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace GuitarAR
@@ -44,6 +46,26 @@ namespace GuitarAR
         }
     }
 
+    /// <summary>Something to show on the neck.</summary>
+    [Serializable]
+    public struct FretNote
+    {
+        [Tooltip("1 is the thinnest string.")] public int String;
+        [Tooltip("0 is an open string.")] public int Fret;
+        [Tooltip("The finger to use. Leave empty for open strings, or when it doesn't matter.")] public Finger? Finger;
+        [Tooltip("The string should not sound. Fret is then ignored.")] public bool Muted;
+
+        public FretNote(int stringNumber, int fret, Finger? finger = null)
+        {
+            String = stringNumber;
+            Fret = fret;
+            Finger = finger;
+            Muted = false;
+        }
+
+        public static FretNote Mute(int stringNumber) => new FretNote(stringNumber, 0) { Muted = true };
+    }
+
     /// <summary>
     /// Shared result of locating the neck. One calibration feature publishes here, and the fret
     /// overlay, teaching and anything else read from here, so the player only calibrates once.
@@ -71,6 +93,21 @@ namespace GuitarAR
             if (!IsLocated) return;
             IsLocated = false;
             Changed?.Invoke();
+        }
+
+        /// <summary>What a mode has asked to have drawn on the real neck, or null when none has.</summary>
+        public IReadOnlyList<FretNote> Notes { get; private set; }
+
+        public event Action NotesChanged;
+
+        /// <summary>
+        /// Asks the fret overlay to draw these notes instead of its own chords. Replaces the previous
+        /// request. Pass null when done, and always in OnExit.
+        /// </summary>
+        public void ShowNotes(IEnumerable<FretNote> notes)
+        {
+            Notes = notes?.ToArray();
+            NotesChanged?.Invoke();
         }
 
         public Vector3 NoteWorldPosition(int stringNumber, int fret) =>
