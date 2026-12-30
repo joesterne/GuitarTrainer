@@ -14,7 +14,7 @@ Modes/Tuner/
 The prefab's location is what registers it: the menu lists every prefab in a `Resources/GuitarARModes`
 folder. Set its display name, menu order, and whether it is exclusive (exclusive modes close each other).
 
-Suggested menu order: Tuner 100, Sheet music 200, Fret overlay 300, Recording 400, Teaching 500, Jam 600.
+Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, Recording 400, Teaching 500, Jam 600.
 
 ## Rules
 
@@ -35,6 +35,7 @@ Suggested menu order: Tuner 100, Sheet music 200, Fret overlay 300, Recording 40
 | Other people's or recorded hands | Fill a `HandFrame` and pass it to `GiantHand.Show` (reference `GuitarAR.Hands`) |
 | Sound | `Context.Microphone.Listen((samples, rate) => ...)`. Never open `Microphone` directly: it is shared. |
 | The real guitar neck | `Context.Neck` |
+| The song the player chose | `SongLibrary.Current` (reference `GuitarAR.Songs`, see `docs/SONGS.md`) |
 
 ## The guitar neck
 

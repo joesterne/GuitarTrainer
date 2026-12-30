@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Songs",
+    "rootNamespace": "GuitarAR.Modes.Songs",
+    "references": ["GuitarAR.Core", "GuitarAR.Songs", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

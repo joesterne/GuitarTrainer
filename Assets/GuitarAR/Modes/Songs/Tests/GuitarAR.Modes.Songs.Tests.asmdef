@@ -1,0 +1,10 @@
+{
+    "name": "GuitarAR.Modes.Songs.Tests",
+    "rootNamespace": "GuitarAR.Modes.Songs.Tests",
+    "references": ["GuitarAR.Core", "GuitarAR.App", "GuitarAR.Songs", "GuitarAR.Modes.Songs", "Unity.TextMeshPro", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
