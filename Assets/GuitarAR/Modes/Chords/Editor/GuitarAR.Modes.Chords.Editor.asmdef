@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Chords.Editor",
+    "rootNamespace": "GuitarAR.Modes.Chords.EditorTools",
+    "references": ["GuitarAR.Modes.Chords", "GuitarAR.Core", "GuitarAR.Hands", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

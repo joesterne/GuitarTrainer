@@ -15,6 +15,8 @@ your real room and guitar, and large virtual hands across the room mirror yours 
 
 - A **Fret overlay** that lights up finger positions on your real guitar neck and follows it with printed
   stickers. It has only been tested on a PC. See [docs/FRET_OVERLAY.md](docs/FRET_OVERLAY.md).
+- A **Chord library**: pick one of 120 chords and the giant fretting hand forms it on a giant neck, with other
+  shapes for the same chord further up. With the fret overlay open, the notes light up on your guitar too.
 
 Tuner, sheet music, recording, jam and teaching are separate modes, built on this base.
 

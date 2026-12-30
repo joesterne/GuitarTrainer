@@ -27,7 +27,16 @@ namespace GuitarAR.Hands
         Vector3 _eyes;
         float _bothVisibleFor;
 
+        /// <summary>The stage in the scene, for modes that show something of their own there.</summary>
+        public static GiantHandStage Current { get; private set; }
+
         public bool IsPlaced { get; private set; }
+
+        /// <summary>Middle of the giant hands, facing the same way as the player. Only useful once placed.</summary>
+        public Pose Pose => _stage;
+
+        /// <summary>Set while something else takes the place of the player's own giant hands. Undo it in OnExit.</summary>
+        public bool PlayersHandsHidden { get; set; }
 
         public GiantHandView View { get => view; set => view = value; }
 
@@ -57,6 +66,13 @@ namespace GuitarAR.Hands
             _bothVisibleFor = 0f;
         }
 
+        void OnEnable() => Current = this;
+
+        void OnDisable()
+        {
+            if (Current == this) Current = null;
+        }
+
         void LateUpdate() => Tick(Time.unscaledDeltaTime);
 
         internal void Tick(float deltaTime)
@@ -76,6 +92,12 @@ namespace GuitarAR.Hands
                 PlaceAround((left[HandJoint.Palm].position + right[HandJoint.Palm].position) * 0.5f);
             }
 
+            if (PlayersHandsHidden)
+            {
+                _left.FadeOut(deltaTime);
+                _right.FadeOut(deltaTime);
+                return;
+            }
             var mapping = new GiantHandMapping(_play, _stage, scale, view);
             _left.Show(left, mapping, deltaTime);
             _right.Show(right, mapping, deltaTime);

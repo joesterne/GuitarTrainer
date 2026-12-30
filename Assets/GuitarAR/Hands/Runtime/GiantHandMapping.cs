@@ -21,6 +21,7 @@ namespace GuitarAR.Hands
         readonly Vector3 _stageOrigin;
         readonly Quaternion _stageRotation;
         readonly float _depthSign;
+        readonly float _travel;
 
         public float Scale { get; }
 
@@ -33,8 +34,10 @@ namespace GuitarAR.Hands
 
         /// <param name="play">Middle of where the player's hands are, facing the way the player faces.</param>
         /// <param name="stage">Middle of the giant hands, facing the same way as the player.</param>
-        public GiantHandMapping(Pose play, Pose stage, float scale, GiantHandView view)
+        /// <param name="travel">Use 1 to keep a hand in place against other things that are enlarged with it.</param>
+        public GiantHandMapping(Pose play, Pose stage, float scale, GiantHandView view, float travel = Travel)
         {
+            _travel = travel;
             _playOrigin = play.position;
             _toPlay = Quaternion.Inverse(play.rotation);
             _stageOrigin = stage.position;
@@ -46,7 +49,7 @@ namespace GuitarAR.Hands
         /// <summary>Maps a point that belongs to a hand whose palm is at <paramref name="palm"/>.</summary>
         public Vector3 Map(Vector3 world, Vector3 palm)
         {
-            Vector3 p = _toPlay * ((world - palm) + (palm - _playOrigin) * Travel) * Scale;
+            Vector3 p = _toPlay * ((world - palm) + (palm - _playOrigin) * _travel) * Scale;
             p.z *= _depthSign;
             return _stageOrigin + _stageRotation * p;
         }

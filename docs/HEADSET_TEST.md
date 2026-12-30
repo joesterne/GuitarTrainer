@@ -72,3 +72,14 @@ The PC tests use simulated camera pictures. These are the things only a headset 
   files that a computer put there.
 - Whether the same folder can also be reached by dragging files in Windows Explorer.
 - Try one real Guitar Pro file of each version you have.
+
+## Chord library
+
+The hand poses are worked out by the app, not recorded from a guitarist, and were only checked on a PC.
+
+- The panel sits beyond the guitar, is readable, and can be pressed without putting the guitar down.
+- Playing never presses it by accident.
+- The giant chord hand and its neck fit in view without turning your head, also with `metavr device fov-sim enable`.
+- Try it in both views from the menu, and check which one is easier to copy.
+- Hold C, G, D, F and B7 yourself and compare. Note any finger that sits differently from how you would play it.
+- With **Fret overlay** open as well, the same notes appear on the real neck.

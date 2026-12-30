@@ -92,6 +92,16 @@ namespace GuitarAR.Hands
             _renderer.SetPropertyBlock(_block);
         }
 
+        /// <summary>Fades out where it is, at once. Call every frame in place of <see cref="Show"/>.</summary>
+        public void FadeOut(float deltaTime)
+        {
+            _lostFor = float.MaxValue;
+            _visibility = Mathf.MoveTowards(_visibility, 0f, deltaTime / FadeOutSeconds);
+            _renderer.enabled = _visibility > 0f;
+            _block.SetFloat(VisibilityId, _visibility);
+            _renderer.SetPropertyBlock(_block);
+        }
+
         static void Place(Transform bone, Vector3 position, Quaternion rotation, float radius)
         {
             bone.SetPositionAndRotation(position, rotation);
