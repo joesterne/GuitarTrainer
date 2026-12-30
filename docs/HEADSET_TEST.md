@@ -25,7 +25,30 @@ metavr files ls "/sdcard/Android/data/com.joesterne.guitararpractice/files/Track
 metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/TrackingReports/tracking-DATE-TIME.csv"
 ```
 
-## Reading the report
+## The listening check
+
+This answers a second question: does the headset hear a guitar well enough? Headset microphones are made
+for speech, and their noise suppression may cut off or fade a ringing string. It takes about a minute.
+
+1. Tune the guitar first, sit in a quiet room, and choose **Listening check** in the menu.
+2. Follow the panel: stay quiet, pluck each open string and let it ring, then pluck the A string with the clicks.
+3. Copy the report and the recording to the PC. The recording holds everything the microphone heard
+   during the check, so don't add it to this public repository.
+
+```powershell
+metavr files ls "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports"
+metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports/listening-DATE-TIME.csv"
+metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports/listening-DATE-TIME.wav"
+```
+
+| Result | What it suggests |
+|---|---|
+| All six strings right, each ringing for 2 seconds or more | Listening works as planned |
+| Right notes, but ringing for well under a second | Noise suppression is fading the strings. Attacks can be graded, held notes can't |
+| Low strings missing or an octave off | The microphone loses low sound. The detector needs adjusting with the recording |
+| Little or nothing heard | Try a less processed Android microphone source, or a plugged-in microphone |
+
+## Reading the tracking report
 
 Each row is one hand in one position. `tracked` and the finger columns are shares of time, from 0 to 1.
 
