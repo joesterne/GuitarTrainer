@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.FretOverlay.Editor",
+    "rootNamespace": "GuitarAR.Modes.FretOverlay.EditorTools",
+    "references": ["GuitarAR.Core", "GuitarAR.Modes.FretOverlay", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction.Editor", "Oculus.VR", "Oculus.VR.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
