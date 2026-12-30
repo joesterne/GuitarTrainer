@@ -72,3 +72,13 @@ The PC tests use simulated camera pictures. These are the things only a headset 
   files that a computer put there.
 - Whether the same folder can also be reached by dragging files in Windows Explorer.
 - Try one real Guitar Pro file of each version you have.
+
+## Sheet music
+
+Choose a song first, then open **Sheet music**. See [SHEET_MUSIC.md](SHEET_MUSIC.md).
+
+- The notes and tab numbers can be read from your playing position, and thin lines don't flicker.
+- You can grab the box up close, and from afar by the bar under it. It stays where you leave it and faces you.
+- Two hands resize it without jumps, and letting go with one hand doesn't make it leap.
+- Playing never moves the box or presses its buttons. If it does, note whether **Lock** prevents it.
+- With `metavr device fov-sim enable`, the whole box still fits in view where it opens.

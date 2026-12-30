@@ -11,12 +11,12 @@ your real room and guitar, and large virtual hands across the room mirror yours 
 - A menu that finds installed modes by itself.
 - A **Tracking check** that measures how well the headset sees your hands while you really play.
 - A **Songs** list with classics, exercises and your own MusicXML, MIDI and Guitar Pro files. See
-  [docs/SONGS.md](docs/SONGS.md). It chooses a song; showing and playing it are separate features.
+  [docs/SONGS.md](docs/SONGS.md). It chooses a song; playing it is a separate feature.
 
 - A **Fret overlay** that lights up finger positions on your real guitar neck and follows it with printed
   stickers. It has only been tested on a PC. See [docs/FRET_OVERLAY.md](docs/FRET_OVERLAY.md).
 
-Tuner, sheet music, recording, jam and teaching are separate modes, built on this base.
+Tuner, recording, jam and teaching are separate modes, built on this base.
 
 ## Open and run
 
