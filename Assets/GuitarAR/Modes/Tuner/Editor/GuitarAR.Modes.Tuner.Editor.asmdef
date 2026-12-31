@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Tuner.Editor",
+    "rootNamespace": "GuitarAR.Modes.Tuner.EditorTools",
+    "references": ["GuitarAR.Modes.Tuner", "GuitarAR.Core", "GuitarAR.Listening", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction", "Oculus.Interaction.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

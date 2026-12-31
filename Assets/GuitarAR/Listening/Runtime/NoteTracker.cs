@@ -27,6 +27,7 @@ namespace GuitarAR.Listening
         readonly float[] _sound = new float[8192];
         readonly float[] _level = new float[History], _novelty = new float[History];
         readonly float[] _recent = new float[AgreeWithoutAttack];
+        readonly float _lowest;
         PitchDetector _detector;
         int _sourceRate, _step, _rate, _block;
         int _inputAt, _skip, _count, _sinceBlock, _blocks;
@@ -58,7 +59,14 @@ namespace GuitarAR.Listening
         /// <summary>The note sounding now, or null.</summary>
         public DetectedNote Current => _note;
 
-        public NoteTracker() => Reset();
+        /// <param name="lowest">
+        /// The lowest pitch to listen for, in hertz. The default is just below a low D. Going lower takes more work.
+        /// </param>
+        public NoteTracker(float lowest = 70f)
+        {
+            _lowest = lowest;
+            Reset();
+        }
 
         /// <summary>Forgets everything, for example after the microphone was interrupted.</summary>
         public void Reset()
@@ -98,7 +106,7 @@ namespace GuitarAR.Listening
             _step = Math.Max(1, (int)Math.Round(sampleRate / (double)WorkingRate));
             _rate = sampleRate / _step;
             _block = (int)Math.Round(_rate * BlockSeconds);
-            _detector = new PitchDetector(_rate, (int)(_rate * WindowSeconds));
+            _detector = new PitchDetector(_rate, (int)(_rate * WindowSeconds), _lowest);
 
             // Low-pass filter: a sinc shaped by a Blackman window.
             double cutoff = Math.Min(CutoffHertz, _rate * 0.45) / sampleRate, sum = 0.0;

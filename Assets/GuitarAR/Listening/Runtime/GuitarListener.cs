@@ -11,7 +11,7 @@ namespace GuitarAR.Listening
     {
         const string DelayKey = "GuitarAR.Listening.InputDelay";
 
-        readonly NoteTracker _tracker = new NoteTracker();
+        readonly NoteTracker _tracker;
         readonly StreamClock _clock = new StreamClock();
         readonly IDisposable _subscription;
 
@@ -33,7 +33,12 @@ namespace GuitarAR.Listening
             remove => _tracker.PitchRead -= value;
         }
 
-        public GuitarListener(GuitarMicrophone microphone) => _subscription = microphone.Listen(OnSamples);
+        /// <param name="lowest">The lowest pitch to listen for, in hertz. Only a tuner needs less than the default.</param>
+        public GuitarListener(GuitarMicrophone microphone, float lowest = 70f)
+        {
+            _tracker = new NoteTracker(lowest);
+            _subscription = microphone.Listen(OnSamples);
+        }
 
         /// <summary>The clock that all note times use. Schedule expected notes on it.</summary>
         public static double Now => Time.realtimeSinceStartupAsDouble;

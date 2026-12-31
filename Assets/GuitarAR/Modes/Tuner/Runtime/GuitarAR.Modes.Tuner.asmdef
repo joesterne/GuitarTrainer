@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Tuner",
+    "rootNamespace": "GuitarAR.Modes.Tuner",
+    "references": ["GuitarAR.Core", "GuitarAR.Listening", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}
