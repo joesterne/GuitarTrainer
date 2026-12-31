@@ -34,6 +34,7 @@ namespace GuitarAR.Modes.Chords
         readonly float[] _rest = new float[N];
         readonly List<float> _errors = new List<float>();
         float _half;
+        bool _barre;
 
         /// <summary>The pose for a right-handed guitar. Reflect the hand for a left-handed one.</summary>
         public static HandAngles Solve(GuitarNeckShape shape, ChordVoicing voicing) => new ChordHandSolver(shape, voicing).Run();
@@ -47,7 +48,7 @@ namespace GuitarAR.Modes.Chords
             shape.LeftHanded = false;
             FretNote note = voicing.PressedBy(finger).OrderBy(n => n.String).Last();
             var sharing = voicing.Notes.Where(n => n.Finger != null && n.Fret == note.Fret).Select(n => n.Finger.Value).Distinct().OrderBy(f => f).ToList();
-            float place = sharing.Count == 1 ? 0.7f : Mathf.Lerp(sharing.Count == 2 ? 0.5f : 0.3f, 0.82f, sharing.IndexOf(finger) / (sharing.Count - 1f));
+            float place = sharing.Count == 1 ? 0.76f : Mathf.Lerp(sharing.Count == 2 ? 0.5f : 0.3f, 0.82f, sharing.IndexOf(finger) / (sharing.Count - 1f));
             Vector3 p = shape.NotePosition(note.String, note.Fret);
             p.z = Mathf.Lerp(shape.FretDistance(note.Fret - 1), shape.FretDistance(note.Fret), place);
             return p;
@@ -70,6 +71,7 @@ namespace GuitarAR.Modes.Chords
                 {
                     // A barre reaches a little past its thickest string and lies along the fret.
                     _flat[(int)f] = true;
+                    if (f == Finger.Index && pressed[pressed.Count - 1].String >= 5) _barre = true;
                     tip.x += 0.003f;
                     float across = Mathf.Abs(tip.x - _shape.NotePosition(pressed[0].String, pressed[0].Fret).x);
                     _targets.Add(new Target(tipJoint - 1, tip + Vector3.left * 0.022f, 0.6f));
@@ -82,22 +84,27 @@ namespace GuitarAR.Modes.Chords
             middle /= count;
             _half = Mathf.Lerp(shape.StringSpreadAtNut, shape.StringSpreadAtBridge, middle.z / shape.ScaleLength) * 0.5f + 0.003f;
 
-            // The thumb presses the back of the neck, opposite the index and middle fingers.
-            _targets.Add(new Target(HandJoint.ThumbTip, new Vector3(-0.004f, -NeckThickness - 0.008f, middle.z - 0.010f), 0.35f));
+            // The thumb is nearer the headstock than the fingers. For open shapes its tip rests on the upper edge
+            // of the neck. A full barre needs its strength, so there it presses the middle of the back.
+            Vector3 thumb = _barre ? new Vector3(-0.002f, -NeckThickness - 0.008f, 0f) : new Vector3(_half + 0.003f, -0.013f, 0f);
+            _targets.Add(new Target(HandJoint.ThumbTip, thumb + Vector3.forward * (middle.z - 0.033f), 0.3f));
 
             float[] r = _rest;
-            r[HandAngles.Wrist] = -6.0f;
-            r[HandAngles.Wrist + 1] = -5.5f;
+            // Seen in lesson videos: the knuckles stay beside the neck, level with the fretboard, and the index
+            // finger's side of the hand is closest to it. A barre turns the hand square to the neck and lower.
+            r[HandAngles.Wrist] = _barre ? -5.8f : -4.8f;
+            r[HandAngles.Wrist + 1] = _barre ? -7.5f : -8.5f;
             r[HandAngles.Wrist + 2] = middle.z * 100f;
-            r[HandAngles.Turn + 2] = -0.35f;
+            r[HandAngles.Turn + 1] = _barre ? 0f : -0.35f;
+            r[HandAngles.Turn + 2] = _barre ? -0.2f : -0.1f;
             r[HandAngles.Thumb] = 0.5f;
             r[HandAngles.Thumb + 1] = 0.1f;
             r[HandAngles.Thumb + 2] = 0.2f;
             r[HandAngles.Thumb + 3] = 0.2f;
             for (var f = Finger.Index; f <= Finger.Little; f++)
             {
-                r[HandAngles.IndexOf(f, HandAngles.Bend)] = _flat[(int)f] ? 1.0f : 0.8f;
-                r[HandAngles.IndexOf(f, HandAngles.Curl)] = _flat[(int)f] ? 0.2f : 1.1f;
+                r[HandAngles.IndexOf(f, HandAngles.Bend)] = _flat[(int)f] ? 1.0f : 0.5f;
+                r[HandAngles.IndexOf(f, HandAngles.Curl)] = _flat[(int)f] ? 0.2f : 1.5f;
                 r[HandAngles.IndexOf(f, HandAngles.Spread)] = (2.5f - (int)f) * 0.08f;
             }
             Array.Copy(r, _angles.Values, N);
@@ -201,7 +208,7 @@ namespace GuitarAR.Modes.Chords
                 // Nothing may sink into the neck, and a finger that is not a barre must clear the other strings.
                 Clear(tip - 1, _flat[(int)f] ? 0.006f : 0.014f);
                 Clear(tip - 2, _flat[(int)f] ? 0.007f : 0.018f);
-                // An unused finger waits just above the strings.
+    
                 Vector3 p = _frame.Joints[tip].position;
                 _errors.Add(_used[(int)f] ? 0f : (p.y - 0.022f) * 150f);
                 _errors.Add(_used[(int)f] ? 0f : Mathf.Max(0f, 0.016f - p.y) * 800f);
@@ -211,6 +218,12 @@ namespace GuitarAR.Modes.Chords
                     float apart = _frame.Joints[tip + 4].position.z - _frame.Joints[tip - 1].position.z;
                     _errors.Add(Mathf.Max(0f, 0.012f - apart) * 200f);
                 }
+            }
+            for (var j = HandJoint.ThumbProximal; j < HandJoint.ThumbTip; j++)
+            {
+                Vector3 from = _frame[j].position, to = _frame[j + 1].position;
+                OutsideNeck((from + to) * 0.5f);
+                OutsideNeck(to);
             }
             return _errors.ToArray();
         }
@@ -224,6 +237,14 @@ namespace GuitarAR.Modes.Chords
             // Fades in over the edge of the fretboard, so that the fingers can come around it.
             float over = Mathf.Clamp01((p.x + _half + 0.008f) / 0.008f);
             _errors.Add(Mathf.Max(0f, height - p.y) * over * 400f);
+        }
+
+        /// <summary>The thumb goes around the neck, whose back is about half an ellipse.</summary>
+        void OutsideNeck(Vector3 p)
+        {
+            const float thumbRadius = 0.008f;
+            float across = p.x / (_half + thumbRadius), deep = p.y / (NeckThickness + thumbRadius);
+            _errors.Add(Mathf.Max(0f, 1f - Mathf.Sqrt(across * across + deep * deep)) * 30f);
         }
 
         static double Cost(float[] errors)

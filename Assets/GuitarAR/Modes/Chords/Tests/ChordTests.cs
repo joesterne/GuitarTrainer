@@ -102,11 +102,17 @@ namespace GuitarAR.Modes.Chords.Tests
                                 float most = v.PressedBy(f).Count() > 1 ? 6f : 3f;
                                 if (off.magnitude * 1000f > most) report.Add($"{off.magnitude * 1000f:0.0} mm {f} {what}");
                             }
-                            else if (frame.Joints[tip].position.y < 0.011f) report.Add($"unused {f} touches the strings, {frame.Joints[tip].position.y * 1000f:0.0} mm {what}");
+                            else if (frame.Joints[tip].position.y < 0.011f && frame.Joints[tip].position.x > -shape.StringSpreadAtNut * 0.5f - 0.004f) report.Add($"unused {f} touches the strings, {frame.Joints[tip].position.y * 1000f:0.0} mm {what}");
                             for (int j = tip - 2; j <= tip; j++)
                                 if (frame.Joints[j].position.y < 0.002f && Mathf.Abs(frame.Joints[j].position.x) < 0.02f) report.Add($"{f} joint {tip - j} inside the neck {what}");
                         }
-                        if (frame[HandJoint.ThumbTip].position.y > -0.02f) report.Add($"thumb inside the neck, {frame[HandJoint.ThumbTip].position.y * 1000f:0.0} mm {what}");
+                        for (var j = HandJoint.ThumbProximal; j <= HandJoint.ThumbTip; j++)
+                        {
+                            // The back of the neck is about half an ellipse, 22 mm deep.
+                            Vector3 p = frame[j].position;
+                            float across = p.x / (shape.StringSpreadAtNut * 0.5f + 0.003f), deep = p.y / 0.022f;
+                            if (across * across + deep * deep < 1f) report.Add($"{j} inside the neck {what}");
+                        }
                     }
             Debug.Log($"CHORD_SOLVE {clock.Elapsed.TotalMilliseconds / solved:0.0} ms each, {solved} solved, {report.Count} problems");
             Assert.IsEmpty(report, string.Join("\n", report.Take(40)));

@@ -142,11 +142,13 @@ namespace GuitarAR.Modes.Chords
             _neck.localScale = new Vector3(_shape.LeftHanded ? -1f : 1f, 1f, 1f);
 
             Place(_title, new Vector3(0f, 0.078f, 0f), stage, mapping);
+            // In the mirror the thumb shows over the edge of the neck, so the numbers stand above it.
+            float gap = mirror ? 0.017f : 0.008f;
             float side = _shape.LeftHanded ? -1f : 1f;
             for (int i = 0; i < _frets.Length; i++)
             {
                 float z = (_shape.FretDistance(_first + i) + _shape.FretDistance(_first + i + 1)) * 0.5f;
-                Vector3 at = new Vector3(side * (NeckMesh.HalfWidth(_shape, z) + 0.008f), 0f, z);
+                Vector3 at = new Vector3(side * (NeckMesh.HalfWidth(_shape, z) + gap), 0f, z);
                 Place(_frets[i], turn * (at - centre), stage, mapping);
             }
         }
