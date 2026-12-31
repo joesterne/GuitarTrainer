@@ -33,6 +33,7 @@ Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, R
 | Hands to measure or record | `Context.Hands.GetRaw(side)` and the `FrameUpdated` event |
 | The headset's certainty per finger | `HandFrame.FingerHighConfidence` |
 | Other people's or recorded hands | Fill a `HandFrame` and pass it to `GiantHand.Show` (reference `GuitarAR.Hands`) |
+| Saved recordings of sound and hands | `TakeLibrary` and `TakePlayer` (reference `GuitarAR.Takes`, see `docs/RECORDING.md`) |
 | Sound | `Context.Microphone.Listen((samples, rate) => ...)`. Never open `Microphone` directly: it is shared. |
 | Which note was played, or how in tune it is | `new GuitarListener(Context.Microphone)`, see below |
 | The real guitar neck | `Context.Neck` |

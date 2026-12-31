@@ -43,6 +43,9 @@ namespace GuitarAR.Hands
             }
         }
 
+        /// <summary>Middle of where the player's hands are, facing the way the player faces. Only useful once placed.</summary>
+        public Pose PlaySpace => _play;
+
         public void Configure(HandTracker tracker, Transform headTransform, Material handMaterial)
         {
             hands = tracker;

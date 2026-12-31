@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Recording.Editor",
+    "rootNamespace": "GuitarAR.Modes.Recording.EditorTools",
+    "references": ["GuitarAR.Modes.Recording", "GuitarAR.Core", "GuitarAR.Hands", "GuitarAR.Takes", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction", "Oculus.Interaction.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

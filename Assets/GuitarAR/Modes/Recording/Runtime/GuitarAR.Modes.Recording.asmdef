@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Recording",
+    "rootNamespace": "GuitarAR.Modes.Recording",
+    "references": ["GuitarAR.Core", "GuitarAR.Hands", "GuitarAR.Takes", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

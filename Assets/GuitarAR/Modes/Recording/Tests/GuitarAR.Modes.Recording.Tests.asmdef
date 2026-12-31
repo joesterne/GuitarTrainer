@@ -1,0 +1,10 @@
+{
+    "name": "GuitarAR.Modes.Recording.Tests",
+    "rootNamespace": "GuitarAR.Modes.Recording.Tests",
+    "references": ["GuitarAR.Core", "GuitarAR.App", "GuitarAR.Hands", "GuitarAR.Takes", "GuitarAR.Modes.Recording", "Unity.TextMeshPro", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
