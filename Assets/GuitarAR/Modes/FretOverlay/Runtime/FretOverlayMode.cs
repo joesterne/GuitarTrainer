@@ -49,6 +49,7 @@ namespace GuitarAR.Modes.FretOverlay
         Part _part;
         int _stepMillimetres = 2;
         int _chord;
+        GuitarStyle _style = GuitarStyle.All[0];
 
         internal Step Now { get; private set; }
         internal IStickerSource StickerSource { get => _camera; set => _camera = value; }
@@ -81,8 +82,8 @@ namespace GuitarAR.Modes.FretOverlay
 
             SetupPath ??= NeckSetup.DefaultPath;
             _setup = NeckSetup.Load(SetupPath);
-            GuitarNeckShape shape = Context.Neck.Shape;
-            shape.LeftHanded = _setup.LeftHanded;
+            _style = GuitarStyle.Get((int)_setup.Style);
+            GuitarNeckShape shape = _style.Neck(_setup.LeftHanded);
             shape.ScaleLength = _setup.ScaleLength;
             Context.Neck.Shape = shape;
 
@@ -211,10 +212,7 @@ namespace GuitarAR.Modes.FretOverlay
             Now = step;
 #if UNITY_EDITOR
             if (_demoGuitar != null && step is not (Step.Play or Step.Align))
-            {
-                if (Application.isPlaying) Destroy(_demoGuitar);
-                else DestroyImmediate(_demoGuitar);
-            }
+                VirtualGuitar.Remove(_demoGuitar);
 #endif
             _hint = "";
             _choices.Clear();
@@ -243,6 +241,7 @@ namespace GuitarAR.Modes.FretOverlay
                         Context.Neck.Shape = shape;
                         Go(Step.Choose);
                     }));
+                    _choices.Add(("Style: " + _style.Name, NextStyle));
 #if UNITY_EDITOR
                     if (Application.isPlaying && !OVRManager.isHmdPresent) _choices.Add(("Demo neck (editor only)", UseDemoNeck));
 #endif
@@ -263,6 +262,7 @@ namespace GuitarAR.Modes.FretOverlay
                     _choices.Add(("Previous chord", () => ChangeChord(-1)));
                     _choices.Add(("Next chord", () => ChangeChord(1)));
                     _choices.Add(("Realign", Realign));
+                    _choices.Add(("Style: " + _style.Name, NextStyle));
                     _choices.Add(("Set up again", StartOver));
                     break;
             }
@@ -362,10 +362,28 @@ namespace GuitarAR.Modes.FretOverlay
             Go(Step.Align);
         }
 
-        void FinishAligning()
+        /// <summary>Changes the neck's width, length and fret count to what is usual for the next type of guitar.</summary>
+        void NextStyle()
         {
+            _style = GuitarStyle.Get((int)_style.Kind + 1);
+            Context.Neck.Shape = _style.Neck(Shape.LeftHanded);
+            if (Now == Step.Play) SaveGuitar();
+#if UNITY_EDITOR
+            if (_demoGuitar != null) DrawDemoGuitar();
+#endif
+            Go(Now);
+        }
+
+        void SaveGuitar()
+        {
+            _setup.Style = _style.Kind;
             _setup.LeftHanded = Shape.LeftHanded;
             _setup.ScaleLength = Shape.ScaleLength;
+            _setup.Save(SetupPath);
+        }
+
+        void FinishAligning()
+        {
             if (_useStickers)
             {
                 // From here on the layout is relative to the neck itself, which is also how it is saved.
@@ -375,7 +393,7 @@ namespace GuitarAR.Modes.FretOverlay
                 _tracker.SetLayout(layout, PivotOn(_neck));
                 _setup.SetStickers(layout);
             }
-            _setup.Save(SetupPath);
+            SaveGuitar();
             Go(Step.Play);
         }
 
@@ -459,7 +477,13 @@ namespace GuitarAR.Modes.FretOverlay
             _twoTouchesOnly = false;
             _neck = new Pose(new Vector3(-0.52f, 1.22f, 0.36f), Quaternion.LookRotation(new Vector3(1f, -0.28f, 0f), new Vector3(0f, 0.2f, 1f)));
             Go(Step.Play);
-            _demoGuitar = VirtualGuitar.Create(Shape, _view.transform);
+            DrawDemoGuitar();
+        }
+
+        void DrawDemoGuitar()
+        {
+            VirtualGuitar.Remove(_demoGuitar);
+            _demoGuitar = VirtualGuitar.Create(_style.Kind, Shape, _view.transform);
         }
 #endif
     }

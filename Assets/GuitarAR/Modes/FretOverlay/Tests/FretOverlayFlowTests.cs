@@ -251,12 +251,36 @@ namespace GuitarAR.Tests
         }
 
         [Test]
-        public void TheDrawnGuitarFitsTheNeck([Values(false, true)] bool leftHanded, [Values(0.577f, 0.648f)] float scaleLength)
+        public void TheStyleSetsTheNeckAndIsRemembered()
         {
-            GuitarNeckShape shape = GuitarNeckShape.Standard;
-            shape.LeftHanded = leftHanded;
+            Open();
+            Assert.AreEqual(20, _context.Neck.Shape.FretCount, "acoustic is the default");
+            _mode.Press("Guitar: right-handed");
+            _mode.Press("Style: Acoustic");
+            Assert.AreEqual(0.043f, _context.Neck.Shape.StringSpreadAtNut, 1e-6f, "classical necks are wide");
+            Assert.IsTrue(_context.Neck.Shape.LeftHanded);
+            _mode.UseDemoNeck();
+            _mode.Press("Style: Classical");
+            Assert.AreEqual(1, _mode.GetComponentsInChildren<MeshFilter>().Count(m => m.name == "Virtual guitar"));
+            Assert.AreEqual(FretOverlayMode.Step.Play, _mode.Now);
+            Call("Exit");
+
+            Open();
+            Assert.AreEqual(22, _context.Neck.Shape.FretCount);
+            Assert.AreEqual(0.035f, _context.Neck.Shape.StringSpreadAtNut, 1e-6f);
+            Assert.IsTrue(_context.Neck.Shape.LeftHanded);
+            _mode.Press("Style: Electric, double cut");
+            _mode.Press("Style: Electric, single cut");
+            _mode.Press("Style: Acoustic");
+            Call("Exit");
+        }
+
+        [Test]
+        public void TheDrawnGuitarFitsTheNeck([Values] GuitarKind kind, [Values(false, true)] bool leftHanded, [Values(0.577f, 0.648f)] float scaleLength)
+        {
+            GuitarNeckShape shape = GuitarStyle.Get((int)kind).Neck(leftHanded);
             shape.ScaleLength = scaleLength;
-            GameObject guitar = VirtualGuitar.Create(shape, Make<Light>("parent").transform);
+            GameObject guitar = VirtualGuitar.Create(kind, shape, Make<Light>("parent").transform);
             Mesh mesh = guitar.GetComponent<MeshFilter>().sharedMesh;
             Vector3[] at = mesh.vertices, facing = mesh.normals;
             Assert.IsNotNull(guitar.GetComponent<MeshRenderer>().sharedMaterial);
@@ -269,7 +293,7 @@ namespace GuitarAR.Tests
             Vector2[] surface = mesh.uv;
             float wound = Enumerable.Range(0, at.Length).Where(i => surface[i].x == 5f && Mathf.Abs(at[i].z) < 0.001f).Average(i => at[i].x);
             Assert.Greater(wound * shape.NotePosition(6, 0).x, 0f);
-            Assert.AreEqual(scaleLength * 0.5546f + 0.505f * scaleLength / 0.648f, mesh.bounds.max.z, 0.02f, "tail");
+            Assert.That(mesh.bounds.max.z / scaleLength, Is.InRange(1.2f, 1.4f), "the body carries on past the bridge");
             Object.DestroyImmediate(mesh);
         }
 

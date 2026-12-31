@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Oculus.Interaction.Editor.QuickActions;
 using TMPro;
@@ -17,7 +18,7 @@ namespace GuitarAR.Modes.FretOverlay.EditorTools
         const string PrefabPath = Folder + "Resources/GuitarARModes/FretOverlay.prefab";
         const string MaterialPath = Folder + "FretMark.mat";
         const string SheetPath = "docs/guitar-stickers.pdf";
-        const int ButtonCount = 10, Width = 1600, Height = 1000;
+        const int ButtonCount = 10, Width = 1600, Height = 1000, Tile = 380;
 
         [MenuItem("Guitar AR/Fret overlay/Rebuild everything")]
         public static void BuildAll()
@@ -138,13 +139,13 @@ namespace GuitarAR.Modes.FretOverlay.EditorTools
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GuitarMaterial();
-            GuitarNeckShape shape = GuitarNeckShape.Standard;
+            GuitarNeckShape shape;
             var neck = new GuitarNeck();
             neck.Publish(new Pose(new Vector3(-0.30f, 1.16f, 0.34f), Quaternion.LookRotation(new Vector3(1f, -0.2f, 0f), new Vector3(0f, 0.75f, 1f))));
 
             var view = new GameObject("Marks", typeof(MeshFilter), typeof(MeshRenderer)).AddComponent<FretboardView>();
             view.GetComponent<MeshRenderer>().sharedMaterial = MarkMaterial();
-            VirtualGuitar.Create(shape, view.transform);
+            GameObject guitar = null;
             var camera = new GameObject("Eye").AddComponent<Camera>();
             camera.nearClipPlane = 0.05f;
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -152,35 +153,58 @@ namespace GuitarAR.Modes.FretOverlay.EditorTools
             camera.transform.position = new Vector3(0f, 1.62f, 0.52f);
             Directory.CreateDirectory("Builds/Previews");
 
-            foreach ((string name, int chord, bool lines, float z, float fov) in new[]
-                     { ("fret-overlay-chord", 2, false, 0.09f, 20f), ("fret-overlay-align", -1, true, 0.17f, 44f),
-                       ("fret-overlay-guitar", 2, false, 0.345f, 34f) })
+            var styles = new Texture2D(Width, Tile * 2, TextureFormat.RGB24, false);
+            foreach (GuitarStyle style in GuitarStyle.All)
             {
-                camera.transform.LookAt(neck.Pose.position + neck.Pose.rotation * new Vector3(0f, 0f, z), Vector3.forward);
-                camera.transform.rotation = Quaternion.LookRotation(camera.transform.forward, Vector3.up);
-                camera.fieldOfView = fov;
-                if (name == "fret-overlay-guitar")
-                {
-                    // The whole guitar, as someone facing the player sees it.
-                    camera.transform.position = neck.Pose.position + neck.Pose.rotation * new Vector3(0.12f, 1.35f, 0.22f);
-                    camera.transform.LookAt(neck.Pose.position + neck.Pose.rotation * new Vector3(0f, 0f, z), neck.Pose.rotation * new Vector3(1f, 0f, -0.22f));
-                }
-                view.Show(shape, chord < 0 ? null : ChordShape.Beginner[chord].Notes, lines);
+                VirtualGuitar.Remove(guitar);
+                neck.Shape = shape = style.Neck(false);
+                guitar = VirtualGuitar.Create(style.Kind, shape, view.transform);
                 view.Follow(neck);
-                var target = new RenderTexture(Width * 2, Height * 2, 24) { antiAliasing = 8 };
-                camera.targetTexture = target;
-                camera.Render();
-                // Drawn at twice the size, because strings are thinner than a pixel.
-                var smooth = new RenderTexture(Width, Height, 0);
-                Graphics.Blit(target, smooth);
-                RenderTexture.active = smooth;
-                var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-                image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                File.WriteAllBytes($"Builds/Previews/{name}.png", image.EncodeToPNG());
-                RenderTexture.active = null;
-                camera.targetTexture = null;
+                IEnumerable<FretNote> chord = ChordShape.Beginner[2].Notes;
+                string name = style.Kind.ToString();
+
+                // As the player sees the neck, and the line-up step.
+                camera.transform.position = new Vector3(0f, 1.62f, 0.52f);
+                camera.transform.LookAt(neck.Pose.position + neck.Pose.rotation * new Vector3(0f, 0f, 0.09f), Vector3.up);
+                camera.fieldOfView = 20f;
+                view.Show(shape, chord, false);
+                Save(Picture(camera, Width, Height), name + "-chord");
+                camera.transform.LookAt(neck.Pose.position + neck.Pose.rotation * new Vector3(0f, 0f, 0.17f), Vector3.up);
+                camera.fieldOfView = 44f;
+                view.Show(shape, null, true);
+                Save(Picture(camera, Width, Height), name + "-align");
+
+                // The whole guitar, as someone facing the player sees it.
+                camera.transform.position = neck.Pose.position + neck.Pose.rotation * new Vector3(0.12f, 1.35f, 0.22f);
+                camera.transform.LookAt(neck.Pose.position + neck.Pose.rotation * new Vector3(0.01f, 0f, 0.325f), neck.Pose.rotation * new Vector3(1f, 0f, -0.05f));
+                camera.fieldOfView = 28.5f;
+                view.Show(shape, chord, false);
+                Save(Picture(camera, Width, Height), name + "-whole");
+                int place = (int)style.Kind;
+                camera.fieldOfView = 22f;
+                styles.SetPixels(place % 2 * Width / 2, (1 - place / 2) * Tile, Width / 2, Tile, Picture(camera, Width / 2, Tile).GetPixels());
             }
+            Save(styles, "all");
             Debug.Log("GUITAR_AR_PREVIEW_OK");
+        }
+
+        static void Save(Texture2D image, string name) => File.WriteAllBytes($"Builds/Previews/guitar-{name}.png", image.EncodeToPNG());
+
+        static Texture2D Picture(Camera camera, int width, int height)
+        {
+            // Drawn at twice the size, because strings are thinner than a pixel.
+            var large = new RenderTexture(width * 2, height * 2, 24) { antiAliasing = 8 };
+            var smooth = new RenderTexture(width, height, 0);
+            camera.targetTexture = large;
+            camera.Render();
+            Graphics.Blit(large, smooth);
+            RenderTexture.active = smooth;
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            image.Apply();
+            RenderTexture.active = null;
+            camera.targetTexture = null;
+            return image;
         }
     }
 }
