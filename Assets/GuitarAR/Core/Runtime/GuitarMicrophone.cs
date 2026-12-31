@@ -33,6 +33,15 @@ namespace GuitarAR
 
         public bool IsListening => _clip != null;
 
+        /// <summary>Turn off to feed in a recording or a test sound with <see cref="Deliver"/> instead.</summary>
+        public bool UsesDevice { get; set; } = true;
+
+        /// <summary>Hands sound to every listener, exactly as if the microphone had picked it up.</summary>
+        public void Deliver(float[] samples, int sampleRate)
+        {
+            foreach (var listener in _listeners.ToArray()) listener(samples, sampleRate);
+        }
+
         /// <summary>
         /// Starts delivering mono samples as (samples, sampleRate) on the main thread. The array is
         /// valid only during the call. Dispose the result to stop.
@@ -45,7 +54,7 @@ namespace GuitarAR
 
         void Update()
         {
-            if (_listeners.Count == 0)
+            if (_listeners.Count == 0 || !UsesDevice)
             {
                 StopCapture();
                 _asked = false;
@@ -62,7 +71,7 @@ namespace GuitarAR
             if (_buffer.Length != count) _buffer = new float[count];
             _clip.GetData(_buffer, _readPosition);
             _readPosition = position;
-            foreach (var listener in _listeners.ToArray()) listener(_buffer, _clip.frequency);
+            Deliver(_buffer, _clip.frequency);
         }
 
         bool TryStart()

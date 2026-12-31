@@ -9,16 +9,19 @@ your real room and guitar, and large virtual hands across the room mirror yours 
 - Giant hands across the room, as a mirror or from your own point of view. Size and distance are adjustable.
 - Each finger has its own colour. A finger turns grey when the headset is unsure where it is.
 - A menu that finds installed modes by itself.
+- Listening: single notes are recognised from the headset's microphone, and graded for pitch and timing.
+  Chords are not judged yet.
+- A **Listening check** that measures how well the headset hears your guitar.
 - A **Tracking check** that measures how well the headset sees your hands while you really play.
 - A **Songs** list with classics, exercises and your own MusicXML, MIDI and Guitar Pro files. See
-  [docs/SONGS.md](docs/SONGS.md). It chooses a song; showing and playing it are separate features.
+  [docs/SONGS.md](docs/SONGS.md). It chooses a song; playing it is a separate feature.
 
 - A **Fret overlay** that lights up finger positions on your real guitar neck and follows it with printed
   stickers. It has only been tested on a PC. See [docs/FRET_OVERLAY.md](docs/FRET_OVERLAY.md).
 - A **Chord library**: pick one of 120 chords and the giant fretting hand forms it on a giant neck, with other
   shapes for the same chord further up. With the fret overlay open, the notes light up on your guitar too.
 
-Tuner, sheet music, recording, jam and teaching are separate modes, built on this base.
+Tuner, recording, jam and teaching are separate modes, built on this base.
 
 ## Open and run
 
@@ -42,6 +45,7 @@ Then follow [docs/HEADSET_TEST.md](docs/HEADSET_TEST.md).
 | `Core` | Hands, filtering, neck geometry, microphone, mode system. Knows nothing about Meta's SDK. |
 | `MetaXR` | The only code that reads hands from Meta's SDK. |
 | `Hands` | The giant hands. |
+| `Listening` | Hears single notes and grades them. See [how to use it](Assets/GuitarAR/Modes/README.md#listening-and-grading). |
 | `App` | Scene, menu, start-up, and the editor code that generates them. |
 | `Songs` | Song data, file readers and the bundled music. |
 | `Modes` | One folder per mode. See [how to add one](Assets/GuitarAR/Modes/README.md). |

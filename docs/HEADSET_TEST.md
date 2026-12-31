@@ -25,7 +25,30 @@ metavr files ls "/sdcard/Android/data/com.joesterne.guitararpractice/files/Track
 metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/TrackingReports/tracking-DATE-TIME.csv"
 ```
 
-## Reading the report
+## The listening check
+
+This answers a second question: does the headset hear a guitar well enough? Headset microphones are made
+for speech, and their noise suppression may cut off or fade a ringing string. It takes about a minute.
+
+1. Tune the guitar first, sit in a quiet room, and choose **Listening check** in the menu.
+2. Follow the panel: stay quiet, pluck each open string and let it ring, then pluck the A string with the clicks.
+3. Copy the report and the recording to the PC. The recording holds everything the microphone heard
+   during the check, so don't add it to this public repository.
+
+```powershell
+metavr files ls "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports"
+metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports/listening-DATE-TIME.csv"
+metavr files pull "/sdcard/Android/data/com.joesterne.guitararpractice/files/ListeningReports/listening-DATE-TIME.wav"
+```
+
+| Result | What it suggests |
+|---|---|
+| All six strings right, each ringing for 2 seconds or more | Listening works as planned |
+| Right notes, but ringing for well under a second | Noise suppression is fading the strings. Attacks can be graded, held notes can't |
+| Low strings missing or an octave off | The microphone loses low sound. The detector needs adjusting with the recording |
+| Little or nothing heard | Try a less processed Android microphone source, or a plugged-in microphone |
+
+## Reading the tracking report
 
 Each row is one hand in one position. `tracked` and the finger columns are shares of time, from 0 to 1.
 
@@ -52,6 +75,7 @@ The PC tests use simulated camera pictures. These are the things only a headset 
 | It still lies there after you lean left and right with the guitar still | The camera position or lens values are off |
 | Notes stay on their frets while you play and sway. Film it if you can. | Trailing behind means the time correction is wrong. Trembling means the smoothing is too weak. |
 | Setup again takes no time after the app is restarted | The saved guitar was not found |
+| With the right **Style** chosen, notes sit on the strings and not between them, from fret 1 to 12 | That style's string spacing doesn't suit your guitar. Note which way it was off. |
 | Dim evening light, and a glossy guitar | Stickers lost. Note how dark it was. |
 | The app still feels smooth with the overlay open | Searching pictures costs too much on the headset |
 | **Without stickers** puts the notes within about 5 mm | Fingertip tracking is too rough for this fallback |
@@ -83,3 +107,13 @@ The hand poses are worked out by the app, not recorded from a guitarist, and wer
 - Try it in both views from the menu, and check which one is easier to copy.
 - Hold C, G, D, F and B7 yourself and compare. Note any finger that sits differently from how you would play it.
 - With **Fret overlay** open as well, the same notes appear on the real neck.
+
+## Sheet music
+
+Choose a song first, then open **Sheet music**. See [SHEET_MUSIC.md](SHEET_MUSIC.md).
+
+- The notes and tab numbers can be read from your playing position, and thin lines don't flicker.
+- You can grab the box up close, and from afar by the bar under it. It stays where you leave it and faces you.
+- Two hands resize it without jumps, and letting go with one hand doesn't make it leap.
+- Playing never moves the box or presses its buttons. If it does, note whether **Lock** prevents it.
+- With `metavr device fov-sim enable`, the whole box still fits in view where it opens.

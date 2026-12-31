@@ -21,6 +21,7 @@ namespace GuitarAR.Modes.FretOverlay
 
         public float ScaleLength = GuitarNeckShape.Standard.ScaleLength;
         public bool LeftHanded;
+        public GuitarKind Style;
         public Sticker[] Stickers = Array.Empty<Sticker>();
 
         public void SetStickers(StickerLayout layout)

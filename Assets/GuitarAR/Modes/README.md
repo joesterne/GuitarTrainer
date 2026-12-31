@@ -35,8 +35,36 @@ Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, C
 | Other people's or recorded hands | Fill a `HandFrame` and pass it to `GiantHand.Show` (reference `GuitarAR.Hands`) |
 | The giant hands' place, to show something else there | `GiantHandStage.Current`: `Pose`, `Scale`, `View`. Set `PlayersHandsHidden` meanwhile, and undo it in `OnExit`. |
 | Sound | `Context.Microphone.Listen((samples, rate) => ...)`. Never open `Microphone` directly: it is shared. |
+| Which note was played, or how in tune it is | `new GuitarListener(Context.Microphone)`, see below |
 | The real guitar neck | `Context.Neck` |
 | The song the player chose | `SongLibrary.Current` (reference `GuitarAR.Songs`, see `docs/SONGS.md`) |
+
+## Listening and grading
+
+Reference `GuitarAR.Listening`. `ListeningCheck` is a complete example.
+
+```csharp
+_listener = new GuitarListener(Context.Microphone);      // OnEnter. Dispose it in OnExit.
+_listener.NoteStarted += note => ...;                    // note.Name, Midi, Cents, Time, Plucked
+_listener.PitchRead += reading => ...;                   // for a tuner: about 100 a second
+
+// Times are on GuitarListener.Now, already scaled for the tempo.
+_grader = new NoteGrader(notes.Select(n => new ExpectedNote(start + n.Seconds, n.Midi)));
+_grader.Graded += grade => ...;                          // Outcome, Timing, TimingError, SemitonesOff, CentsOff
+_listener.NoteStarted += _grader.Hear;
+_grader.Advance(GuitarListener.Now);                     // every frame
+GradeSummary result = _grader.Summarise();               // serializable, for progress history
+```
+
+- **Single notes only.** Expected notes that start together are `Skipped` and do not count against the player.
+- A note is reported about 70 ms after it is struck, plus the microphone's own delay. `note.Time` is when it was struck.
+- For "wait for the right note", use `NoteGrader.IsRightNote`. For another pass of a loop, make a new grader.
+- A note can be misread while a lower string of the same name still rings. Open E4 over a ringing open E2, for
+  example, is heard as E2.
+- A pitch does not say which string was used. The same E4 can be played in several places.
+- The listener hears everything, so music from the headset's own speakers can be taken for the guitar.
+  Clicks above about 5 kHz are ignored.
+- The listening check measures the device's sound delay and saves it. Until it has been run, notes seem late.
 
 ## The guitar neck
 
