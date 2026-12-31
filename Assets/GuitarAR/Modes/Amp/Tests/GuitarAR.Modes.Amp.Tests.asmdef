@@ -1,0 +1,10 @@
+{
+    "name": "GuitarAR.Modes.Amp.Tests",
+    "rootNamespace": "GuitarAR.Modes.Amp.Tests",
+    "references": ["GuitarAR.Core", "GuitarAR.Modes.Amp", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

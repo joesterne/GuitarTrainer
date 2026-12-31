@@ -14,7 +14,7 @@ Modes/Tuner/
 The prefab's location is what registers it: the menu lists every prefab in a `Resources/GuitarARModes`
 folder. Set its display name, menu order, and whether it is exclusive (exclusive modes close each other).
 
-Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, Recording 400, Teaching 500, Jam 600.
+Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, Amp 350, Recording 400, Teaching 500, Jam 600.
 
 ## Rules
 

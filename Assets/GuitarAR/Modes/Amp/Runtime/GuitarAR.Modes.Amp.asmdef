@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Amp",
+    "rootNamespace": "GuitarAR.Modes.Amp",
+    "references": ["GuitarAR.Core", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}

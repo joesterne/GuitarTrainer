@@ -72,3 +72,21 @@ The PC tests use simulated camera pictures. These are the things only a headset 
   files that a computer put there.
 - Whether the same folder can also be reached by dragging files in Windows Explorer.
 - Try one real Guitar Pro file of each version you have.
+
+## Amp
+
+The sound, the recording and the delay check were tested on a PC with made-up sound. See [AMP.md](AMP.md).
+
+| Check | If it fails |
+|---|---|
+| **Play**: the riff comes from where the amp stands, and gets quieter as you move the amp away | Note whether there is no sound at all, or only the wrong direction |
+| Every knob, preset and speaker clearly changes the sound, without clicks or crackling | Crackling means the smaller audio buffer is too small for the headset |
+| Knobs can be turned by touch and by pointing. Try the glasses' view too. | Use the + and - buttons, and note which way was hard |
+| **Record** starts at your first note, ends by itself, and your guitar sounds like a guitar | Look in the log for `GUITAR_AR_AMP microphone`. If it is missing, the quick microphone didn't open |
+| **Check delay** without headphones gives nearly the same number three times | Turn up the volume. Write the number down: it decides whether Live is worth developing |
+| With headphones on a cable, **Live** starts, and stops when you unplug them | If it says there are none, the headset reports them in a way the app doesn't know |
+| Live doesn't crackle or drift later during five minutes | Measure the delay again afterwards |
+
+```powershell
+metavr adb logcat -d -s Unity
+```
