@@ -15,6 +15,8 @@ your real room and guitar, and large virtual hands across the room mirror yours 
 - A **Tracking check** that measures how well the headset sees your hands while you really play.
 - A **Songs** list with classics, exercises and your own MusicXML, MIDI and Guitar Pro files. See
   [docs/SONGS.md](docs/SONGS.md). It chooses a song; playing it is a separate feature.
+- **Practice** tools: loop a few bars, slow them down, click a metronome, and wait until you play the right note.
+  The sheet music follows along. It has only been tested on a PC. See [docs/PRACTICE.md](docs/PRACTICE.md).
 
 - A **Fret overlay** that lights up finger positions on your real guitar neck and follows it with printed
   stickers. It has only been tested on a PC. See [docs/FRET_OVERLAY.md](docs/FRET_OVERLAY.md).
@@ -44,6 +46,7 @@ Then follow [docs/HEADSET_TEST.md](docs/HEADSET_TEST.md).
 | `MetaXR` | The only code that reads hands from Meta's SDK. |
 | `Hands` | The giant hands. |
 | `Listening` | Hears single notes and grades them. See [how to use it](Assets/GuitarAR/Modes/README.md#listening-and-grading). |
+| `Practice` | Playback position, loops, waiting and the metronome. See [docs/PRACTICE.md](docs/PRACTICE.md#for-developers). |
 | `App` | Scene, menu, start-up, and the editor code that generates them. |
 | `Songs` | Song data, file readers and the bundled music. |
 | `Modes` | One folder per mode. See [how to add one](Assets/GuitarAR/Modes/README.md). |

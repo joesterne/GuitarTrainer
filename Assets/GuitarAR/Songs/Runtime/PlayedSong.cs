@@ -37,6 +37,38 @@ namespace GuitarAR.Songs
         public double SecondsAt(int bar, int tick) =>
             _bars[bar].Seconds + Seconds(Song.Measures[_bars[bar].Measure].Start, tick);
 
+        /// <summary>The played bar that sounds at a time in seconds. Times outside the song give the first or last bar.</summary>
+        public int BarAt(double seconds)
+        {
+            int low = 0, high = _bars.Count - 1;
+            while (low < high)
+            {
+                int middle = (low + high + 1) / 2;
+                if (_bars[middle].Seconds <= seconds) low = middle;
+                else high = middle - 1;
+            }
+            return low;
+        }
+
+        /// <summary>The written position that sounds at a time in seconds. The opposite of <see cref="SecondsAt"/>.</summary>
+        public int TickAt(int bar, double seconds)
+        {
+            Measure measure = Song.Measures[_bars[bar].Measure];
+            double left = seconds - _bars[bar].Seconds;
+            int tick = measure.Start;
+            List<TempoChange> tempos = Song.Tempos;
+            for (int i = 0; i < tempos.Count && left > 0; i++)
+            {
+                int end = i + 1 < tempos.Count ? Math.Min(measure.End, tempos[i + 1].Tick) : measure.End;
+                if (end <= tick) continue;
+                double length = (end - tick) * tempos[i].SecondsPerTick;
+                if (left < length) return tick + (int)(left / tempos[i].SecondsPerTick);
+                left -= length;
+                tick = end;
+            }
+            return tick;
+        }
+
         /// <summary>Every struck note of a part, in playing order, with repeats written out.</summary>
         public List<PlayedNote> Notes(Part part)
         {

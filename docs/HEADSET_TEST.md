@@ -84,6 +84,7 @@ The PC tests use simulated camera pictures. These are the things only a headset 
 
 - Text on the menu is readable, and its buttons work by touch and by pointing and pinching.
 - Playing never presses a menu button by accident.
+- The practice tools have their own list in [PRACTICE.md](PRACTICE.md#check-on-a-headset).
 - The app feels smooth, and the giant hands don't lag noticeably behind yours.
 - The view on Meta VR Glasses, imitated on a Quest: `metavr device fov-sim enable`, and `disable` afterwards.
 

@@ -21,7 +21,7 @@ remembered: opening the mode puts the box in front of you again.
 
 ## Limits
 
-- Pages are turned by hand. Playing along, looping and slowing down are separate features.
+- Pages turn by themselves only while **Practice** plays the song. See [PRACTICE.md](PRACTICE.md).
 - MIDI files hold no note values, so the app works out the rhythm. It writes one voice, without ringing notes.
 - Several grace notes before the same note are drawn as one chord.
 - Letters that the app's font lacks are left out of titles and lyrics.
@@ -34,7 +34,8 @@ remembered: opening the mode puts the box in front of you again.
 |---|---|
 | `MidiNotation` | Turns loose MIDI timing into note values and rests |
 | `Score` | Decides staff positions, accidentals, stems, beams and tuplets |
-| `SheetLayout` | Places it on lines and pages, on a background thread. `Lines` says where every moment is, for a future playback cursor. |
+| `SheetLayout` | Places it on lines and pages, on a background thread. `Lines` says where every moment is. |
+| `SheetCursor` | Finds the place on the page where the practice tools are in the song |
 | `SheetPageView` | Draws a page as one mesh |
 | `SheetGrab` | Moves and resizes the box |
 

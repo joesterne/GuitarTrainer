@@ -37,6 +37,7 @@ Suggested menu order: Tuner 100, Songs 150, Sheet music 200, Fret overlay 300, R
 | Which note was played, or how in tune it is | `new GuitarListener(Context.Microphone)`, see below |
 | The real guitar neck | `Context.Neck` |
 | The song the player chose | `SongLibrary.Current` (reference `GuitarAR.Songs`, see `docs/SONGS.md`) |
+| Where the song being practised is right now | `SongTransport.Current` (reference `GuitarAR.Practice`, see `docs/PRACTICE.md`) |
 
 ## Listening and grading
 

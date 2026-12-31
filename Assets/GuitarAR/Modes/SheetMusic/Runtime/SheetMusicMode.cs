@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using GuitarAR.Listening;
+using GuitarAR.Practice;
 using GuitarAR.Songs;
 using TMPro;
 using UnityEngine;
@@ -32,6 +34,7 @@ namespace GuitarAR.Modes.SheetMusic
         Func<string, float> _ruler;
         int _page, _request;
         float _savedSize;
+        SheetLayout.Line _followed;
 
         internal SheetLayout Layout => _layout;
         internal int Page => _page;
@@ -140,6 +143,29 @@ namespace GuitarAR.Modes.SheetMusic
             _layout = made;
             _page = made.Lines.Last(l => l.FirstMeasure <= bar).Page;
             Refresh();
+        }
+
+        /// <summary>Shows where the practice tools are in the song, and turns the page for the player.</summary>
+        void Update()
+        {
+            SongTransport playing = SongTransport.Current;
+            if (playing == null || _layout == null || playing.Section.Song.Song != _song)
+            {
+                page.HideCursor();
+                _followed = null;
+                return;
+            }
+            var (bar, tick) = playing.Locate(GuitarListener.Now);
+            var (line, x) = SheetCursor.Find(_layout, playing.Section.Song.Bars[bar].Measure, tick, _song.Length);
+            // Only when the music moves to another line, so that the player can still look at other pages.
+            if (line != _followed && line.Page != _page)
+            {
+                _page = line.Page;
+                Refresh();
+            }
+            _followed = line;
+            if (line.Page == _page) page.ShowCursor(x, line.Top, line.Bottom);
+            else page.HideCursor();
         }
 
         void Turn(int by)

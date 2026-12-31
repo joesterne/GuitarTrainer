@@ -1,7 +1,7 @@
 {
     "name": "GuitarAR.Modes.SheetMusic",
     "rootNamespace": "GuitarAR.Modes.SheetMusic",
-    "references": ["GuitarAR.Core", "GuitarAR.Songs", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction"],
+    "references": ["GuitarAR.Core", "GuitarAR.Songs", "GuitarAR.Listening", "GuitarAR.Practice", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction"],
     "includePlatforms": [],
     "autoReferenced": false
 }

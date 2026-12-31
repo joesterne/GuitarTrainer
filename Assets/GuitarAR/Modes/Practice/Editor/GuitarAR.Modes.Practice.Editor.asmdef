@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Modes.Practice.Editor",
+    "rootNamespace": "GuitarAR.Modes.Practice.EditorTools",
+    "references": ["GuitarAR.Modes.Practice", "GuitarAR.Core", "GuitarAR.Songs", "GuitarAR.Practice", "GuitarAR.Listening", "Unity.TextMeshPro", "UnityEngine.UI", "Oculus.Interaction.Editor", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

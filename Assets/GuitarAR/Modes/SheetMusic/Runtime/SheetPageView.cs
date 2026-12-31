@@ -18,7 +18,8 @@ namespace GuitarAR.Modes.SheetMusic
         [SerializeField] Color ink = new Color(0.07f, 0.07f, 0.09f), paper = new Color(0.90f, 0.88f, 0.82f),
             faint = new Color(0.45f, 0.45f, 0.48f), accent = new Color(0.05f, 0.27f, 0.45f);
 
-        Mesh _mesh;
+        Mesh _mesh, _cursorMesh;
+        Transform _cursor;
         readonly List<Material> _materials = new List<Material>();
 
         public TMP_FontAsset Font => font;
@@ -26,6 +27,7 @@ namespace GuitarAR.Modes.SheetMusic
         void OnDestroy()
         {
             Discard(_mesh);
+            Discard(_cursorMesh);
             foreach (Material material in _materials) Discard(material);
         }
 
@@ -79,6 +81,37 @@ namespace GuitarAR.Modes.SheetMusic
             }
             GetComponent<MeshRenderer>().sharedMaterials = materials.ToArray();
             _mesh.RecalculateBounds();
+        }
+
+        /// <summary>A see-through bar across a line of music, to show where a song is.</summary>
+        public void ShowCursor(float x, float top, float bottom)
+        {
+            if (_cursor == null)
+            {
+                _cursor = new GameObject("Cursor").transform;
+                _cursor.SetParent(transform, false);
+                Color colour = new Color(0.10f, 0.45f, 0.95f).linear;
+                colour.a = 0.4f;
+                _cursorMesh = new Mesh
+                {
+                    name = "Sheet music cursor",
+                    vertices = new[] { new Vector3(-0.5f, 0), new Vector3(-0.5f, 1), new Vector3(0.5f, 1), new Vector3(0.5f, 0) },
+                    uv = new Vector2[4], colors = new[] { colour, colour, colour, colour }, triangles = new[] { 0, 1, 2, 0, 2, 3 }
+                };
+                _cursor.gameObject.AddComponent<MeshFilter>().sharedMesh = _cursorMesh;
+                var created = _cursor.gameObject.AddComponent<MeshRenderer>();
+                created.sharedMaterial = inkMaterial;
+                created.shadowCastingMode = ShadowCastingMode.Off;
+                created.receiveShadows = false;
+            }
+            _cursor.gameObject.SetActive(true);
+            _cursor.localPosition = new Vector3(x, bottom, 0);
+            _cursor.localScale = new Vector3(1.3f, top - bottom, 1);
+        }
+
+        public void HideCursor()
+        {
+            if (_cursor != null) _cursor.gameObject.SetActive(false);
         }
 
         /// <summary>Mesh colours are not converted by Unity, unlike those of a material.</summary>

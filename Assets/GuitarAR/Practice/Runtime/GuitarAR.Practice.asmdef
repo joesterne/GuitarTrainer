@@ -1,0 +1,7 @@
+{
+    "name": "GuitarAR.Practice",
+    "rootNamespace": "GuitarAR.Practice",
+    "references": ["GuitarAR.Core", "GuitarAR.Songs", "GuitarAR.Listening"],
+    "includePlatforms": [],
+    "autoReferenced": false
+}
